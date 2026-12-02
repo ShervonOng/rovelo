@@ -35,6 +35,8 @@ export function Text({ variant = 'body', color = c.text, as, italic, align, styl
         textTransform: variant === 'micro' ? 'uppercase' : undefined,
         color,
         textAlign: align,
+        // avoid single-word last lines (widows)
+        textWrap: isSerif ? 'balance' : 'pretty',
         ...style,
       }}
     >

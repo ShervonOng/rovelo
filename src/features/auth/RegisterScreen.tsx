@@ -42,7 +42,7 @@ export function RegisterScreen() {
         you set up
       </Text>
       <Text color={color.textSecondary} style={{ marginTop: space.xs, marginBottom: space.xl }}>
-        A few details and you’re ready to add your first tracker.
+        A few details and you’re ready to add your first tracker.
       </Text>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}>

@@ -33,10 +33,8 @@ export function AddDeviceScreen() {
                   style={{
                     width: vp.compactHeight ? 76 : 92,
                     aspectRatio: '1',
-                    borderRadius: 18,
                     display: 'grid',
                     placeItems: 'center',
-                    background: 'rgba(255,255,255,0.1)',
                     flexShrink: 0,
                   }}
                 >

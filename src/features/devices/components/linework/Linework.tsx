@@ -39,32 +39,38 @@ const QP = {
 };
 
 /**
- * Unactivated → activated loop. At rest (unactivated) half the pull tab is
- * still inside the tracker: the hidden half shows as a faint dashed "x-ray".
- * The tab is then drawn out along its own axis, falls away, the tracker wakes,
- * and the loop resets.
+ * Unactivated → activated loop (5 s). At rest half the pull tab is inside the
+ * tracker — only the part that sticks out is drawn. The tab is drawn out along
+ * its own axis, fades away, stays gone for 1.2 s while the tracker shows its
+ * wake signal, then fades back in already in place (it is never seen sliding
+ * back in).
  */
-const QP_LOOP = { duration: 4, repeat: Infinity, ease: 'easeInOut' as const };
-const QP_TIMES = [0, 0.2, 0.52, 0.68, 0.72, 0.74, 1];
+const QP_LOOP = { duration: 5, repeat: Infinity };
+//                rest  pull  out   gone  hold  jump   in    rest
+const QP_TIMES = [0, 0.14, 0.4, 0.52, 0.76, 0.761, 0.86, 1];
+const QP_EASE = ['linear', 'easeInOut', 'easeIn', 'linear', 'linear', 'easeOut', 'linear'] as const;
 // Tab axis runs (480,650) → (605,1069): unit ≈ (0.29, 0.96). Half-inserted = ~200 units back along it.
-const TAB_X = [-58, -58, 6, 44, 44, -58, -58];
-const TAB_Y = [-192, -192, 20, 148, 148, -192, -192];
-const TAB_O = [1, 1, 1, 0, 0, 0, 1];
-/** Tracker's lower edge at the slot; anything above it is inside the housing. */
+const TAB_X = [-58, -58, 6, 24, 24, -58, -58, -58];
+const TAB_Y = [-192, -192, 20, 80, 80, -192, -192, -192];
+const TAB_O = [1, 1, 1, 0, 0, 0, 1, 1];
+const WAKE_O = [0, 0, 0.2, 1, 1, 0, 0, 0];
+/** Tracker's lower edge at the slot; the tab is hidden above it. */
 const SLOT_Y = 640;
+/**
+ * Frame centred on the tracker body + tab (x ≈ 493) rather than the drawing's
+ * outer edges, with just enough room below for the tab's exit.
+ */
+const QP_VIEWBOX = { x: 40, y: -20, w: 906, h: 1190 };
 
 export function QuicpinPullTab({ size }: { size: number }) {
   const uid = useId().replace(/:/g, '');
-  const tab = { x: TAB_X, y: TAB_Y, opacity: TAB_O };
-  const t = { ...QP_LOOP, times: QP_TIMES };
+  const t = { ...QP_LOOP, times: QP_TIMES, ease: [...QP_EASE] };
+  const { x, y, w, h } = QP_VIEWBOX;
   return (
-    <svg width={size} height={size * 1.35} viewBox="0 0 906 1225" style={{ overflow: 'visible' }} aria-hidden>
+    <svg width={size} height={(size * h) / w} viewBox={`${x} ${y} ${w} ${h}`} style={{ overflow: 'visible' }} aria-hidden>
       <defs>
         <clipPath id={`${uid}-out`}>
           <rect x="-200" y={SLOT_Y} width="1400" height="1000" />
-        </clipPath>
-        <clipPath id={`${uid}-in`}>
-          <rect x="-200" y="-200" width="1400" height={SLOT_Y + 200} />
         </clipPath>
       </defs>
 
@@ -75,7 +81,7 @@ export function QuicpinPullTab({ size }: { size: number }) {
           d={i ? 'M790 230 a90 90 0 0 1 90 90' : 'M790 170 a150 150 0 0 1 150 150'}
           {...stroke(ACCENT, 2)}
           initial={{ opacity: 0 }}
-          animate={{ opacity: [0, 0, 0, 1, 1, 0.6, 0] }}
+          animate={{ opacity: WAKE_O }}
           transition={{ ...t, delay: i * 0.08 }}
         />
       ))}
@@ -91,15 +97,9 @@ export function QuicpinPullTab({ size }: { size: number }) {
         <path key={d} d={d} {...stroke(LINE, 1)} />
       ))}
 
-      {/* tab — the part still inside the tracker, shown as a faint x-ray */}
-      <g clipPath={`url(#${uid}-in)`}>
-        <m.g initial={{ x: TAB_X[0], y: TAB_Y[0], opacity: 1 }} animate={tab} transition={t}>
-          <path d={QP.pullTab} {...stroke(ACCENT, 1.4)} strokeDasharray="5 6" opacity={0.55} />
-        </m.g>
-      </g>
-      {/* tab — the part outside the tracker */}
+      {/* pull tab — only the part outside the tracker is visible */}
       <g clipPath={`url(#${uid}-out)`}>
-        <m.g initial={{ x: TAB_X[0], y: TAB_Y[0], opacity: 1 }} animate={tab} transition={t}>
+        <m.g initial={{ x: TAB_X[0], y: TAB_Y[0], opacity: 1 }} animate={{ x: TAB_X, y: TAB_Y, opacity: TAB_O }} transition={t}>
           <path d={QP.pullTab} {...stroke(ACCENT, 2)} fill="rgba(235,123,85,0.18)" />
         </m.g>
       </g>

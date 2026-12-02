@@ -73,20 +73,6 @@ export function WelcomeScreen() {
           >
             <ProductArt kind="quicpin" size={stage * 0.5} />
           </m.div>
-          {/* motion-blur streak */}
-          <div
-            aria-hidden
-            style={{
-              position: 'absolute',
-              left: '20%',
-              right: '8%',
-              top: '58%',
-              height: stage * 0.06,
-              borderRadius: 99,
-              background: 'linear-gradient(90deg, transparent, rgba(235,123,85,0.55), transparent)',
-              filter: 'blur(10px)',
-            }}
-          />
         </div>
       </div>
 
