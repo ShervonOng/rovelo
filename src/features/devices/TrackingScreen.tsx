@@ -139,7 +139,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
         </m.button>
       }
     >
-      <TopBar onBack={back} title={device.name} />
+      <TopBar onBack={back} title={spec.name} />
 
       {/* Proximity stage */}
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: space.sm }}>
@@ -177,8 +177,8 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
             <Text variant="caption" color={color.textMuted}>
               Device ID {device.code}
             </Text>
-            <Text variant="title" style={{ marginTop: 2 }}>
-              {spec.name}
+            <Text variant="title" style={{ marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              {device.name}
             </Text>
           </div>
           <StatusPill connected={device.connected} />

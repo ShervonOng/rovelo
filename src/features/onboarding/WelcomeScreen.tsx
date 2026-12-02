@@ -31,7 +31,7 @@ export function WelcomeScreen() {
       </div>
 
       {/* Hero: products drifting in a blurred orbit — "blurred sense of movement". */}
-      <div style={{ flex: 1, display: 'grid', placeItems: 'center', minHeight: 0 }}>
+      <div style={{ flex: 1, display: 'grid', placeItems: 'center', minHeight: 0, overflow: 'hidden' }}>
         <div style={{ position: 'relative', width: stage, height: stage }}>
           {[1, 0.72, 0.44].map((f, i) => (
             <m.div

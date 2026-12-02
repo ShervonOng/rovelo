@@ -41,6 +41,7 @@ export function Screen({ children, footer, scroll = true, warmth = 0, withTabBar
           flex: 1,
           minHeight: 0,
           overflowY: scroll ? 'auto' : 'hidden',
+          overflowX: 'hidden',
           display: 'flex',
           flexDirection: 'column',
           // content softly fades out as it scrolls under the status bar

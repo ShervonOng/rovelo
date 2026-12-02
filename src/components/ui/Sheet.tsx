@@ -80,6 +80,7 @@ export function Sheet({ open, onClose, title, subtitle, children }: SheetProps) 
               onPointerDownCapture={(e) => e.stopPropagation()}
               style={{
                 overflowY: 'auto',
+                overflowX: 'hidden',
                 width: '100%',
                 maxWidth: vp.contentWidth,
                 margin: '0 auto',
