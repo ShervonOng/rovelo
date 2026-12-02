@@ -80,7 +80,7 @@ export function SettingsScreen() {
           />
         </RowGroup>
         <Text variant="caption" color={color.textMuted} align="center">
-          Rovelo {appVersion} · {availableVersion ? 'Update available' : 'Up to date'}
+          Rovelo {appVersion}{availableVersion ? '' : ' · Up to date'}
         </Text>
       </div>
       <SoftwareUpdateSheet open={updateOpen} onClose={() => setUpdateOpen(false)} />

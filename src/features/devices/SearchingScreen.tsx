@@ -51,7 +51,7 @@ export function SearchingScreen({ route }: { route: RouteOf<'searching'> }) {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
         <ProximityRings size={stage} searching>
           <m.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>
-            <ProductArt kind={route.product} size={stage * 0.34} tabPulled />
+            <ProductArt kind={route.product} size={stage * 0.34} />
           </m.div>
         </ProximityRings>
         <div style={{ textAlign: 'center' }}>

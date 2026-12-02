@@ -33,12 +33,7 @@ export function RegisterScreen() {
 
   return (
     <Screen
-      footer={
-        <>
-          <Button onClick={submit}>Create account</Button>
-          <AuthSwitch prompt="Have an account?" action="Sign in" onClick={() => replace({ name: 'signIn' })} />
-        </>
-      }
+      footer={<AuthSwitch prompt="Have an account?" action="Sign in" onClick={() => replace({ name: 'signIn' })} />}
     >
       <TopBar onBack={back} />
       <Text variant="title">
@@ -63,6 +58,7 @@ export function RegisterScreen() {
           placeholder="At least 8 characters"
           error={errors.password}
         />
+        <Button onClick={submit}>Create account</Button>
         <AuthDivider />
         <GoogleButton
           onClick={() => {

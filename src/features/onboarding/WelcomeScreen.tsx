@@ -62,16 +62,16 @@ export function WelcomeScreen() {
           <m.div
             animate={{ y: [0, -10, 0], rotate: [-6, 2, -6] }}
             transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-            style={{ position: 'absolute', left: '14%', top: '22%', filter: 'drop-shadow(0 18px 24px rgba(0,0,0,0.35))' }}
+            style={{ position: 'absolute', left: '6%', top: '8%' }}
           >
-            <ProductArt kind="nabi" size={stage * 0.42} />
+            <ProductArt kind="nabi" size={stage * 0.4} />
           </m.div>
           <m.div
             animate={{ y: [0, 12, 0], rotate: [8, -4, 8] }}
             transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-            style={{ position: 'absolute', right: '10%', bottom: '14%', filter: 'drop-shadow(0 18px 24px rgba(0,0,0,0.35))' }}
+            style={{ position: 'absolute', right: '-2%', bottom: '14%' }}
           >
-            <ProductArt kind="quicpin" size={stage * 0.34} />
+            <ProductArt kind="quicpin" size={stage * 0.5} />
           </m.div>
           {/* motion-blur streak */}
           <div

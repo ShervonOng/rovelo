@@ -18,7 +18,8 @@ export function SetupScreen({ route }: { route: RouteOf<'setup'> }) {
   const vp = useAppViewport();
   const { back, push } = useNav();
   const p = PRODUCTS[route.product];
-  const stage = vp.compactHeight ? 170 : Math.min(250, vp.width * 0.6);
+  // Sized from both width and height so the art, steps and button fit without scrolling on 16:9 phones.
+  const stage = Math.min(250, vp.width * 0.6, (vp.height - vp.insets.top - vp.insets.bottom) * 0.3);
 
   return (
     <Screen footer={<Button onClick={() => push({ name: 'searching', product: route.product })}>Search for {p.name}</Button>}>
@@ -27,9 +28,15 @@ export function SetupScreen({ route }: { route: RouteOf<'setup'> }) {
       <div
         role="img"
         aria-label={route.product === 'nabi' ? 'Animation: press and hold Nabi for 5 seconds' : 'Animation: pull the tab out of Quicpin'}
-        style={{ display: 'grid', placeItems: 'center', padding: `${vp.compactHeight ? space.xs : space.lg}px 0 ${vp.compactHeight ? space.md : space.xl}px` }}
+        style={{
+          display: 'grid',
+          placeItems: 'center',
+          padding: `${vp.compactHeight ? space.xs : space.lg}px 0 ${vp.compactHeight ? space.md : space.xl}px`,
+          // Quicpin's tab travels downward out of the tracker — give it clear room above the steps
+          marginBottom: route.product === 'quicpin' ? (vp.compactHeight ? space.xs : space.xl) : 0,
+        }}
       >
-        {route.product === 'nabi' ? <NabiPressHold size={stage} /> : <QuicpinPullTab size={stage * 1.05} />}
+        {route.product === 'nabi' ? <NabiPressHold size={stage} /> : <QuicpinPullTab size={stage * 0.92} />}
       </div>
 
       <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: space.sm }}>

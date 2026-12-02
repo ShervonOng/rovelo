@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { motion as m } from 'motion/react';
 import { color } from '@/design/tokens';
 
@@ -37,14 +38,36 @@ const QP = {
   ],
 };
 
-/** Loop: rest → pull the tab out along its own axis → it falls away → tracker wakes → reset. */
-const QP_LOOP = { duration: 3.8, repeat: Infinity, ease: 'easeInOut' as const };
-const QP_TIMES = [0, 0.18, 0.5, 0.66, 0.7, 0.72, 1];
+/**
+ * Unactivated → activated loop. At rest (unactivated) half the pull tab is
+ * still inside the tracker: the hidden half shows as a faint dashed "x-ray".
+ * The tab is then drawn out along its own axis, falls away, the tracker wakes,
+ * and the loop resets.
+ */
+const QP_LOOP = { duration: 4, repeat: Infinity, ease: 'easeInOut' as const };
+const QP_TIMES = [0, 0.2, 0.52, 0.68, 0.72, 0.74, 1];
+// Tab axis runs (480,650) → (605,1069): unit ≈ (0.29, 0.96). Half-inserted = ~200 units back along it.
+const TAB_X = [-58, -58, 6, 44, 44, -58, -58];
+const TAB_Y = [-192, -192, 20, 148, 148, -192, -192];
+const TAB_O = [1, 1, 1, 0, 0, 0, 1];
+/** Tracker's lower edge at the slot; anything above it is inside the housing. */
+const SLOT_Y = 640;
 
 export function QuicpinPullTab({ size }: { size: number }) {
-  // Tab axis runs from (480,650) to (605,1069) → unit ≈ (0.29, 0.96)
+  const uid = useId().replace(/:/g, '');
+  const tab = { x: TAB_X, y: TAB_Y, opacity: TAB_O };
+  const t = { ...QP_LOOP, times: QP_TIMES };
   return (
-    <svg width={size} height={size * 1.2} viewBox="0 0 906 1180" style={{ overflow: 'visible' }} aria-hidden>
+    <svg width={size} height={size * 1.35} viewBox="0 0 906 1225" style={{ overflow: 'visible' }} aria-hidden>
+      <defs>
+        <clipPath id={`${uid}-out`}>
+          <rect x="-200" y={SLOT_Y} width="1400" height="1000" />
+        </clipPath>
+        <clipPath id={`${uid}-in`}>
+          <rect x="-200" y="-200" width="1400" height={SLOT_Y + 200} />
+        </clipPath>
+      </defs>
+
       {/* wake-up signal once the tab is out */}
       {[0, 1].map((i) => (
         <m.path
@@ -53,18 +76,9 @@ export function QuicpinPullTab({ size }: { size: number }) {
           {...stroke(ACCENT, 2)}
           initial={{ opacity: 0 }}
           animate={{ opacity: [0, 0, 0, 1, 1, 0.6, 0] }}
-          transition={{ ...QP_LOOP, times: QP_TIMES, delay: i * 0.08 }}
+          transition={{ ...t, delay: i * 0.08 }}
         />
       ))}
-
-      {/* pull tab — slides out of the slot and away */}
-      <m.g
-        initial={{ x: 0, y: 0, opacity: 1 }}
-        animate={{ x: [0, 0, 64, 96, 96, 0, 0], y: [0, 0, 214, 320, 320, 0, 0], opacity: [1, 1, 1, 0, 0, 0, 1] }}
-        transition={{ ...QP_LOOP, times: QP_TIMES }}
-      >
-        <path d={QP.pullTab} {...stroke(ACCENT, 2)} fill="rgba(235,123,85,0.16)" />
-      </m.g>
 
       {/* backing + tracker body stay put */}
       <path d={QP.upperPanel} {...stroke(LINE, 2)} />
@@ -76,6 +90,19 @@ export function QuicpinPullTab({ size }: { size: number }) {
       {QP.wordmark.map((d) => (
         <path key={d} d={d} {...stroke(LINE, 1)} />
       ))}
+
+      {/* tab — the part still inside the tracker, shown as a faint x-ray */}
+      <g clipPath={`url(#${uid}-in)`}>
+        <m.g initial={{ x: TAB_X[0], y: TAB_Y[0], opacity: 1 }} animate={tab} transition={t}>
+          <path d={QP.pullTab} {...stroke(ACCENT, 1.4)} strokeDasharray="5 6" opacity={0.55} />
+        </m.g>
+      </g>
+      {/* tab — the part outside the tracker */}
+      <g clipPath={`url(#${uid}-out)`}>
+        <m.g initial={{ x: TAB_X[0], y: TAB_Y[0], opacity: 1 }} animate={tab} transition={t}>
+          <path d={QP.pullTab} {...stroke(ACCENT, 2)} fill="rgba(235,123,85,0.18)" />
+        </m.g>
+      </g>
     </svg>
   );
 }

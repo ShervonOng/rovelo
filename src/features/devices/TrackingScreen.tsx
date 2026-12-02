@@ -164,7 +164,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
                 : null}
             </AnimatePresence>
             <m.div animate={sound ? { rotate: [-8, 8, -8] } : { rotate: 0 }} transition={sound ? { duration: 0.25, repeat: Infinity } : undefined}>
-              <ProductArt kind={device.product} size={stage * 0.38} tabPulled />
+              <ProductArt kind={device.product} size={stage * 0.38} />
             </m.div>
           </div>
         </ProximityRings>

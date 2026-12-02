@@ -23,7 +23,7 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
   quicpin: {
     kind: 'quicpin',
     name: 'Quicpin',
-    blurb: 'Paper-thin sticker for passports, wallets and small things.',
+    blurb: 'Disposable trackers for bottles, passports, helmets and small items.',
     setupSteps: ['Keep Quicpin close to your phone', 'Pull the tab when ready', 'Start searching for Quicpin'],
     searchingHint: 'Listening for the chime from your Quicpin',
     actions: ['directions', 'share'],
@@ -31,7 +31,7 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
   nabi: {
     kind: 'nabi',
     name: 'Nabi',
-    blurb: 'A charm for keys and bags — with sound, gestures and Amigo.',
+    blurb: 'A charm for keys and bags — with sound, gestures and find-your-friend features.',
     setupSteps: ['Keep Nabi close to your phone', 'Press and hold Nabi for 5 seconds', 'Start searching for Nabi'],
     searchingHint: 'Hold on — Nabi glows softly once it is found',
     actions: ['directions', 'share', 'sound', 'amigo', 'gestures'],

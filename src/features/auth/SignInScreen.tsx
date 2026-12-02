@@ -28,12 +28,7 @@ export function SignInScreen() {
 
   return (
     <Screen
-      footer={
-        <>
-          <Button onClick={submit}>Sign in</Button>
-          <AuthSwitch prompt="Don't have an account?" action="Sign up" onClick={() => replace({ name: 'register' })} />
-        </>
-      }
+      footer={<AuthSwitch prompt="Don't have an account?" action="Sign up" onClick={() => replace({ name: 'register' })} />}
     >
       <TopBar onBack={back} />
       <Text variant="title">
@@ -62,6 +57,7 @@ export function SignInScreen() {
             </button>
           }
         />
+        <Button onClick={submit}>Sign in</Button>
         <AuthDivider />
         <GoogleButton
           onClick={() => {

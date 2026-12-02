@@ -39,7 +39,7 @@ export function PairedScreen({ route }: { route: RouteOf<'paired'> }) {
             transition={{ type: 'spring', stiffness: 220, damping: 16 }}
             style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'rgba(255,255,255,0.18)', boxShadow: 'inset 0 0 0 2px rgba(255,255,255,0.8)' }}
           />
-          <ProductArt kind={device.product} size={size * 0.56} tabPulled />
+          <ProductArt kind={device.product} size={size * 0.56} />
           <m.svg width={56} height={56} viewBox="0 0 56 56" style={{ position: 'absolute', right: -4, bottom: 4 }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.35, type: 'spring', stiffness: 300, damping: 14 }}>
             <circle cx="28" cy="28" r="26" fill={color.success} />
             <m.path d="M17 29 l7 7 l15 -16" fill="none" stroke={color.onSuccess} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.55, duration: 0.4 }} />
