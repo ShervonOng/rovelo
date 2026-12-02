@@ -4,6 +4,8 @@ import { AnimatePresence, motion as m } from 'motion/react';
 import { color, radius, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { Text } from './Text';
+import { IconButton } from './TopBar';
+import { ChevronLeft } from 'lucide-react';
 
 /** Overlay layer inside the phone, so sheets never escape the device frame. */
 export const OverlayContext = createContext<HTMLElement | null>(null);
@@ -13,6 +15,8 @@ interface SheetProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  /** Shows a back arrow beside the title for multi-level sheets. */
+  onBack?: () => void;
   children: ReactNode;
 }
 
@@ -21,7 +25,7 @@ interface SheetProps {
  * disclosure keeps the main screen to ≤ 4 choices (Hick's law).
  * Drag the handle down or tap the scrim to dismiss.
  */
-export function Sheet({ open, onClose, title, subtitle, children }: SheetProps) {
+export function Sheet({ open, onClose, title, subtitle, onBack, children }: SheetProps) {
   const host = useContext(OverlayContext);
   const vp = useAppViewport();
   useEffect(() => {
@@ -87,13 +91,20 @@ export function Sheet({ open, onClose, title, subtitle, children }: SheetProps) 
                 padding: `0 ${vp.gutter}px ${Math.max(vp.insets.bottom, space.md) + space.md}px`,
               }}
             >
-              <div style={{ marginBottom: space.lg }}>
-                <Text variant="title">{title}</Text>
-                {subtitle ? (
-                  <Text variant="caption" color={color.textMuted} style={{ marginTop: space.xxs }}>
-                    {subtitle}
-                  </Text>
+              <div style={{ display: 'flex', alignItems: 'center', gap: space.sm, marginBottom: space.lg }}>
+                {onBack ? (
+                  <IconButton label="Back" onClick={onBack}>
+                    <ChevronLeft size={22} strokeWidth={1.75} />
+                  </IconButton>
                 ) : null}
+                <div style={{ minWidth: 0 }}>
+                  <Text variant="title">{title}</Text>
+                  {subtitle ? (
+                    <Text variant="caption" color={color.textMuted} style={{ marginTop: space.xxs }}>
+                      {subtitle}
+                    </Text>
+                  ) : null}
+                </div>
               </div>
               {children}
             </div>

@@ -17,7 +17,6 @@ export function RegisterScreen() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPw, setShowPw] = useState(false);
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
 
   const submit = () => {
@@ -56,19 +55,13 @@ export function RegisterScreen() {
         <TextField label="Email" type="email" autoComplete="email" value={email} onChange={(v) => (setEmail(v), setErrors((x) => ({ ...x, email: undefined })))} placeholder="you@example.com" error={errors.email} />
         <TextField
           label="Password"
-          type={showPw ? 'text' : 'password'}
+          type="password"
+          revealable
           autoComplete="new-password"
           value={password}
           onChange={(v) => (setPassword(v), setErrors((x) => ({ ...x, password: undefined })))}
           placeholder="At least 8 characters"
           error={errors.password}
-          trailing={
-            <button type="button" onClick={() => setShowPw((v) => !v)} aria-pressed={showPw} style={{ minHeight: 32, padding: '0 4px' }}>
-              <Text variant="caption" as="span" color={color.textSecondary} style={{ textDecoration: 'underline' }}>
-                {showPw ? 'Hide' : 'Show'}
-              </Text>
-            </button>
-          }
         />
         <AuthDivider />
         <GoogleButton

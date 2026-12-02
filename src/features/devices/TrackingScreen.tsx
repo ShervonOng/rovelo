@@ -37,7 +37,7 @@ const ICONS: Record<DeviceAction, ComponentType<{ size?: number; strokeWidth?: n
 
 /**
  * Live tracking — the ring grows as you get closer and the whole screen warms
- * from burgundy to terracotta. Max 4 actions; everything else is behind
+ * from burgundy to terracotta. Actions sit in a 2-column grid; the rest is behind
  * "More settings" (slide up).
  */
 export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
@@ -202,7 +202,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
       </Glass>
 
       {/* Actions — the board's 2×2 grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${spec.actions.length > 2 && vp.wide ? 4 : 2}, minmax(0, 1fr))`, gap: space.sm, marginTop: space.sm }}>
+      <div style={{ display: 'grid', gridTemplateColumns: `repeat(${spec.actions.length > 2 && vp.wide ? 3 : 2}, minmax(0, 1fr))`, gap: space.sm, marginTop: space.sm }}>
         {spec.actions.map((a) => {
           const Icon = a === 'sound' && sound ? VolumeX : ICONS[a];
           const active = (a === 'directions' && approaching) || (a === 'sound' && sound) || (a === 'share' && device.sharing);

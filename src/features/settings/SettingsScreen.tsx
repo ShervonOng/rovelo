@@ -1,4 +1,7 @@
-import { Bell, BellRing, CircleHelp, Ruler, ShieldCheck, Vibrate } from 'lucide-react';
+import { useState } from 'react';
+import { Bell, BellRing, CircleHelp, RefreshCw, Ruler, ShieldCheck, Vibrate } from 'lucide-react';
+import { Pill } from '@/components/ui/Pill';
+import { SoftwareUpdateSheet } from './SoftwareUpdateSheet';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Row, RowGroup, Toggle } from '@/components/ui/Form';
@@ -42,6 +45,9 @@ export function SettingsScreen() {
   const vp = useAppViewport();
   const settings = useApp((s) => s.settings);
   const set = useApp((s) => s.updateSettings);
+  const appVersion = useApp((s) => s.appVersion);
+  const availableVersion = useApp((s) => s.availableVersion);
+  const [updateOpen, setUpdateOpen] = useState(false);
 
   return (
     <Screen withTabBar>
@@ -65,11 +71,19 @@ export function SettingsScreen() {
         <RowGroup title="Support">
           <Row icon={<CircleHelp size={18} />} label="Help & tips" onClick={() => toast('Help centre opens here')} />
           <Row icon={<ShieldCheck size={18} />} label="Privacy" onClick={() => toast('Privacy settings open here')} />
+          <Row
+            icon={<RefreshCw size={18} />}
+            label="Software update"
+            onClick={() => setUpdateOpen(true)}
+            control={availableVersion ? <Pill tone="away">Update available</Pill> : undefined}
+            value={availableVersion ? undefined : 'Up to date'}
+          />
         </RowGroup>
         <Text variant="caption" color={color.textMuted} align="center">
-          Rovelo 0.1.0 · Peace of mind, anywhere you go
+          Rovelo {appVersion} · {availableVersion ? 'Update available' : 'Up to date'}
         </Text>
       </div>
+      <SoftwareUpdateSheet open={updateOpen} onClose={() => setUpdateOpen(false)} />
     </Screen>
   );
 }

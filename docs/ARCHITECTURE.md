@@ -38,7 +38,7 @@ Screens never read `window`. Everything comes from `useAppViewport()`, which the
 
 ### Adding a new tracker product
 
-Add an entry to `features/devices/catalog.ts` (name, blurb, ≤ 3 setup steps, ≤ 4 actions) and its art to `components/ProductArt.tsx`. The add, setup, pairing and tracking flows all pick it up automatically.
+Add an entry to `features/devices/catalog.ts` (name, blurb, ≤ 3 setup steps, actions) plus its art in `components/ProductArt.tsx` and its setup animation in `components/linework/`. The add, setup, pairing and tracking flows all pick it up automatically.
 
 ## Path to a native app
 

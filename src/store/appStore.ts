@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { safeStorage } from './storage';
 import type { Device, GestureMap, ProductKind } from '@/features/devices/types';
-import { PRODUCTS } from '@/features/devices/catalog';
+import { PRODUCTS, defaultGestures } from '@/features/devices/catalog';
 import type { Amigo } from '@/features/amigos/types';
 import { SAMPLE_AMIGOS } from '@/features/amigos/sample';
 
@@ -32,6 +32,12 @@ interface AppState {
   addDevice: (input: { product: ProductKind; code: string; batteryPct: number; distanceM: number }) => Device;
   updateDevice: (id: string, patch: Partial<Device>) => void;
   setGestures: (id: string, g: GestureMap) => void;
+
+  // software update (simulated)
+  appVersion: string;
+  availableVersion: string | null;
+  installUpdate: () => void;
+  resetDemo: () => void;
   removeDevice: (id: string) => void;
 
   // amigos
@@ -57,7 +63,7 @@ function sampleDevices(): Device[] {
       lastSeenAt: minutesAgo(0),
       leftBehindAlert: true,
       sharing: false,
-      gestures: PRODUCTS.nabi.defaultGestures,
+      gestures: defaultGestures(),
       addedAt: minutesAgo(60 * 24 * 30),
     },
     {
@@ -115,7 +121,7 @@ export const useApp = create<AppState>()(
           lastSeenAt: Date.now(),
           leftBehindAlert: true,
           sharing: false,
-          gestures: spec.defaultGestures,
+          gestures: product === 'nabi' ? defaultGestures() : undefined,
           addedAt: Date.now(),
         };
         set((s) => ({ devices: [...s.devices, device] }));
@@ -127,12 +133,29 @@ export const useApp = create<AppState>()(
         set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, gestures } : d)) })),
       removeDevice: (id) => set((s) => ({ devices: s.devices.filter((d) => d.id !== id) })),
 
+      appVersion: '0.1.0',
+      availableVersion: '0.2.0',
+      installUpdate: () => set((s) => ({ appVersion: s.availableVersion ?? s.appVersion, availableVersion: null })),
+      resetDemo: () => set({ user: null, devices: [], amigos: SAMPLE_AMIGOS, appVersion: '0.1.0', availableVersion: '0.2.0' }),
+
       toggleAmigoSharing: (id) =>
         set((s) => ({ amigos: s.amigos.map((a) => (a.id === id ? { ...a, sharing: !a.sharing } : a)) })),
 
       updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
     }),
-    { name: 'rovelo.v1', storage: safeStorage, version: 1 },
+    {
+      name: 'rovelo.v1',
+      storage: safeStorage,
+      version: 2,
+      // v1 stored three flat Nabi gestures; v2 stores them per category.
+      migrate: (persisted, version) => {
+        const s = persisted as Partial<AppState>;
+        if (version < 2 && s.devices) {
+          s.devices = s.devices.map((d) => (d.product === 'nabi' ? { ...d, gestures: defaultGestures() } : d));
+        }
+        return s as AppState;
+      },
+    },
   ),
 );
 

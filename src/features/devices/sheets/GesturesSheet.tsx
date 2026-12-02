@@ -1,63 +1,92 @@
-import { useState } from 'react';
-import { Hand, MousePointerClick, Pointer } from 'lucide-react';
+import { useState, type ComponentType } from 'react';
+import { ChevronsDown, ChevronsUp, Clapperboard, Hand, MousePointerClick, Pointer, Presentation } from 'lucide-react';
 import { Sheet } from '@/components/ui/Sheet';
-import { Text } from '@/components/ui/Text';
 import { Radio, Row, RowGroup } from '@/components/ui/Form';
-import { color, space } from '@/design/tokens';
+import { toast } from '@/components/ui/Toast';
 import { useApp } from '@/store/appStore';
-import { GESTURE_CHOICES } from '../catalog';
-import type { Device, GestureMap, GestureTrigger } from '../types';
+import { GESTURE_CATEGORIES, GESTURE_TRIGGERS, defaultGestures } from '../catalog';
+import type { Device, GestureCategory, GestureTrigger } from '../types';
 
-const TRIGGERS: { key: GestureTrigger; label: string; Icon: typeof Hand }[] = [
-  { key: 'singleTap', label: 'Tap', Icon: Pointer },
-  { key: 'doubleTap', label: 'Double tap', Icon: MousePointerClick },
-  { key: 'longPress', label: 'Press & hold', Icon: Hand },
-];
+type Icon = ComponentType<{ size?: number; strokeWidth?: number }>;
 
-/** Map Nabi's 3 gestures. Pick a trigger, then one of 4 actions (two short lists, never a matrix). */
+const CATEGORY_ICON: Record<GestureCategory, Icon> = {
+  entertainment: Clapperboard,
+  productivity: Presentation,
+};
+
+const TRIGGER_ICON: Record<GestureTrigger, Icon> = {
+  tap: Pointer,
+  doubleTap: MousePointerClick,
+  pressHold: Hand,
+  swipeUp: ChevronsUp,
+  swipeDown: ChevronsDown,
+};
+
+/**
+ * Nabi gestures, three short steps instead of one long matrix:
+ *   category (2) → gesture (5) → recommended function (single choice, ≤ 4).
+ */
 export function GesturesSheet({ device, open, onClose }: { device: Device; open: boolean; onClose: () => void }) {
   const setGestures = useApp((s) => s.setGestures);
-  const [editing, setEditing] = useState<GestureTrigger | null>(null);
-  const g = device.gestures as GestureMap;
+  const [category, setCategory] = useState<GestureCategory | null>(null);
+  const [trigger, setTrigger] = useState<GestureTrigger | null>(null);
 
-  return (
-    <Sheet
-      open={open}
-      onClose={() => {
-        setEditing(null);
-        onClose();
-      }}
-      title={editing ? TRIGGERS.find((t) => t.key === editing)!.label : 'Gestures'}
-      subtitle={editing ? 'When you do this on Nabi…' : 'Do more with a touch of the charm.'}
-    >
-      {editing ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: space.md }}>
-          <RowGroup>
-            {GESTURE_CHOICES.map((c) => (
-              <Row
-                key={c}
-                label={c}
-                onClick={() => {
-                  setGestures(device.id, { ...g, [editing]: c });
-                  setEditing(null);
-                }}
-                control={<Radio selected={g[editing] === c} />}
-              />
-            ))}
-          </RowGroup>
-          <button type="button" onClick={() => setEditing(null)} style={{ minHeight: 48 }}>
-            <Text variant="label" color={color.textSecondary} align="center">
-              Back to gestures
-            </Text>
-          </button>
-        </div>
-      ) : (
-        <RowGroup>
-          {TRIGGERS.map(({ key, label, Icon }) => (
-            <Row key={key} icon={<Icon size={18} />} label={label} detail={g[key]} onClick={() => setEditing(key)} />
+  const g = device.gestures ?? defaultGestures();
+  const cat = GESTURE_CATEGORIES.find((c) => c.key === category);
+  const trig = GESTURE_TRIGGERS.find((t) => t.key === trigger);
+
+  const close = () => {
+    setCategory(null);
+    setTrigger(null);
+    onClose();
+  };
+
+  // Level 3 — pick one function for this gesture
+  if (cat && trig) {
+    const current = g[cat.key][trig.key];
+    return (
+      <Sheet open={open} onClose={close} onBack={() => setTrigger(null)} title={trig.label} subtitle={`${cat.label} · choose one`}>
+        <RowGroup title="Recommended">
+          {cat.options[trig.key].map((opt) => (
+            <Row
+              key={opt}
+              label={opt}
+              control={<Radio selected={current === opt} />}
+              onClick={() => {
+                setGestures(device.id, { ...g, [cat.key]: { ...g[cat.key], [trig.key]: opt } });
+                toast(`${trig.label} → ${opt}`);
+                setTrigger(null);
+              }}
+            />
           ))}
         </RowGroup>
-      )}
+      </Sheet>
+    );
+  }
+
+  // Level 2 — the five gestures in this category
+  if (cat) {
+    return (
+      <Sheet open={open} onClose={close} onBack={() => setCategory(null)} title={cat.label} subtitle={cat.detail}>
+        <RowGroup>
+          {GESTURE_TRIGGERS.map(({ key, label }) => {
+            const I = TRIGGER_ICON[key];
+            return <Row key={key} icon={<I size={18} />} label={label} detail={g[cat.key][key]} onClick={() => setTrigger(key)} />;
+          })}
+        </RowGroup>
+      </Sheet>
+    );
+  }
+
+  // Level 1 — categories
+  return (
+    <Sheet open={open} onClose={close} title="Gestures" subtitle="Do more with a touch of Nabi">
+      <RowGroup>
+        {GESTURE_CATEGORIES.map((c) => {
+          const I = CATEGORY_ICON[c.key];
+          return <Row key={c.key} icon={<I size={18} />} label={c.label} detail={c.detail} onClick={() => setCategory(c.key)} />;
+        })}
+      </RowGroup>
     </Sheet>
   );
 }

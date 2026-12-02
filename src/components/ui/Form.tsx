@@ -1,5 +1,5 @@
-import { useId, type ReactNode } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { useId, useState, type ReactNode } from 'react';
+import { ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { color, font, radius, space, touch } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { Text } from './Text';
@@ -14,6 +14,7 @@ export function TextField({
   autoComplete,
   trailing,
   error,
+  revealable,
 }: {
   label: string;
   value: string;
@@ -23,9 +24,13 @@ export function TextField({
   autoComplete?: string;
   trailing?: ReactNode;
   error?: string;
+  /** Password fields: eye button inside the box toggles visibility. */
+  revealable?: boolean;
 }) {
   const id = useId();
   const { typeScale } = useAppViewport();
+  const [revealed, setRevealed] = useState(false);
+  const eye = revealable && type === 'password';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: space.xs }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
@@ -36,17 +41,20 @@ export function TextField({
         </label>
         {trailing}
       </div>
+      <div style={{ position: 'relative', display: 'flex' }}>
       <input
         id={id}
-        type={type}
+        type={eye && revealed ? 'text' : type}
         value={value}
         placeholder={placeholder}
         autoComplete={autoComplete}
         aria-invalid={!!error}
         onChange={(e) => onChange(e.target.value)}
         style={{
+          flex: 1,
+          minWidth: 0,
           height: touch.primary,
-          padding: `0 ${space.md}px`,
+          padding: `0 ${eye ? touch.min + space.xxs : space.md}px 0 ${space.md}px`,
           borderRadius: radius.sm + 4,
           border: 0,
           outline: 'none',
@@ -57,6 +65,32 @@ export function TextField({
           fontSize: Math.max(16, 16 * typeScale), // ≥16 avoids iOS zoom-on-focus
         }}
       />
+      {eye ? (
+        <button
+          type="button"
+          aria-label={revealed ? 'Hide password' : 'Show password'}
+          aria-pressed={revealed}
+          aria-controls={id}
+          onClick={() => {
+            haptic('light');
+            setRevealed((v) => !v);
+          }}
+          style={{
+            position: 'absolute',
+            right: space.xxs,
+            top: (touch.primary - touch.min) / 2,
+            width: touch.min,
+            height: touch.min,
+            display: 'grid',
+            placeItems: 'center',
+            borderRadius: touch.min / 2,
+            color: revealed ? color.text : color.textMuted,
+          }}
+        >
+          {revealed ? <Eye size={20} strokeWidth={1.75} /> : <EyeOff size={20} strokeWidth={1.75} />}
+        </button>
+      ) : null}
+      </div>
       {error ? (
         <Text variant="caption" color={color.danger}>
           {error}

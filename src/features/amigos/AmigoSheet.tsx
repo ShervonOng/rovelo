@@ -63,7 +63,7 @@ export function AmigoSheet({ open, onClose }: { open: boolean; onClose: () => vo
           </RowGroup>
         ) : null}
         <Text variant="caption" color={color.textMuted} align="center">
-          Tip: press and hold your Nabi to ping all your Amigos at once.
+          Tip: share your location back so your Amigos can find you too.
         </Text>
       </div>
     </Sheet>

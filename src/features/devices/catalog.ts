@@ -1,4 +1,5 @@
-import type { DeviceAction, GestureMap, ProductKind } from './types';
+import type { DeviceAction, GestureCategory, GestureMap, GestureTrigger, ProductKind } from './types';
+
 
 /**
  * Product catalog. Adding a new tracker (e.g. a pet tag) means adding one
@@ -14,9 +15,8 @@ export interface ProductSpec {
   setupSteps: string[];
   /** Copy shown while searching. */
   searchingHint: string;
-  /** Primary actions on the live-tracking screen, in priority order (max 4). */
+  /** Actions on the live-tracking screen, in grid order (2 per row). */
   actions: DeviceAction[];
-  defaultGestures?: GestureMap;
 }
 
 export const PRODUCTS: Record<ProductKind, ProductSpec> = {
@@ -34,23 +34,60 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
     blurb: 'A charm for keys and bags — with sound, gestures and Amigo.',
     setupSteps: ['Keep Nabi close to your phone', 'Press and hold Nabi for 5 seconds', 'Start searching for Nabi'],
     searchingHint: 'Hold on — Nabi glows softly once it is found',
-    actions: ['sound', 'amigo', 'share', 'gestures'],
-    defaultGestures: {
-      singleTap: 'Ring my phone',
-      doubleTap: 'Share my location',
-      longPress: 'Ping my Amigos',
-    },
+    actions: ['directions', 'share', 'sound', 'amigo', 'gestures'],
   },
 };
 
 export const PRODUCT_ORDER: ProductKind[] = ['quicpin', 'nabi'];
 
-export const GESTURE_CHOICES = [
-  'Ring my phone',
-  'Share my location',
-  'Ping my Amigos',
-  'Do nothing',
-] as const;
+export const GESTURE_TRIGGERS: { key: GestureTrigger; label: string }[] = [
+  { key: 'tap', label: 'Tap' },
+  { key: 'doubleTap', label: 'Double tap' },
+  { key: 'pressHold', label: 'Press & hold' },
+  { key: 'swipeUp', label: 'Swipe up' },
+  { key: 'swipeDown', label: 'Swipe down' },
+];
+
+export interface GestureCategorySpec {
+  key: GestureCategory;
+  label: string;
+  detail: string;
+  /** Recommended functions per gesture — first entry is the default. ≤ 4 each. */
+  options: Record<GestureTrigger, string[]>;
+}
+
+export const GESTURE_CATEGORIES: GestureCategorySpec[] = [
+  {
+    key: 'entertainment',
+    label: 'Entertainment',
+    detail: 'Video and music',
+    options: {
+      tap: ['Play / pause', 'Like this song', 'Mute', 'Do nothing'],
+      doubleTap: ['Next track', 'Skip forward 10 s', 'Do nothing'],
+      pressHold: ['Voice assistant', 'Shuffle', 'Do nothing'],
+      swipeUp: ['Volume up', 'Next track', 'Do nothing'],
+      swipeDown: ['Volume down', 'Previous track', 'Do nothing'],
+    },
+  },
+  {
+    key: 'productivity',
+    label: 'Productivity',
+    detail: 'Slides and work',
+    options: {
+      tap: ['Next slide', 'Start / stop timer', 'Do nothing'],
+      doubleTap: ['Previous slide', 'Laser pointer', 'Do nothing'],
+      pressHold: ['Start / end presentation', 'Black out screen', 'Focus mode', 'Do nothing'],
+      swipeUp: ['Scroll up', 'Previous slide', 'Do nothing'],
+      swipeDown: ['Scroll down', 'Next slide', 'Do nothing'],
+    },
+  },
+];
+
+export function defaultGestures(): GestureMap {
+  const pick = (c: GestureCategorySpec) =>
+    Object.fromEntries(Object.entries(c.options).map(([t, opts]) => [t, opts[0]!])) as Record<GestureTrigger, string>;
+  return { entertainment: pick(GESTURE_CATEGORIES[0]!), productivity: pick(GESTURE_CATEGORIES[1]!) };
+}
 
 export const ACTION_LABEL: Record<DeviceAction, string> = {
   directions: 'Get directions',

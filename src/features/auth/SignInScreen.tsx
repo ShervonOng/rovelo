@@ -50,6 +50,7 @@ export function SignInScreen() {
         <TextField
           label="Password"
           type="password"
+          revealable
           autoComplete="current-password"
           value={password}
           onChange={setPassword}

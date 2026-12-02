@@ -20,9 +20,9 @@ On a real phone the frame disappears and the app runs full-screen using the phon
 | --- | --- |
 | First-time user | Splash → Welcome → Register → empty Home ("Add your first tracker") |
 | Returning user | Welcome → Sign in → populated Home (one out-of-range reminder) |
-| Pairing | Add device → Set up (try the gesture: tap Quicpin's tab / hold Nabi for 5 s) → Searching → Paired (1.5 s) → Live tracking |
-| Live tracking | Ring grows and the screen warms as you get closer · Get directions (simulated walk) · Play sound · Share location · Find my Amigo · Gestures · Slide-up "More settings" (rename, left-behind alert, remove) |
-| Tabs | Home · Profile · Settings |
+| Pairing | Add device → Set up (looping linework animation: Quicpin's tab pulled out / Nabi pressed and held for 5 s) → Searching → Paired (1.5 s) → Live tracking |
+| Live tracking | Ring grows and the screen warms as you get closer · Get directions (simulated walk) · Share location · Play sound · Find my Amigo · Gestures (Entertainment / Productivity → 5 gestures → one function each) · Slide-up "More settings" (rename, left-behind alert, remove) |
+| Tabs | Home · Profile · Settings (incl. simulated Software update) |
 
 Use the device bar at the top to switch between **iPhone 16 Pro, 16 Pro Max, SE (16:9), Pixel 9 (20:9), Galaxy S24, Z Fold cover (23:9) and Z Fold open**. Use ↺ to restart the demo as a first-time user.
 

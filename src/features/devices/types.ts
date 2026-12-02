@@ -2,9 +2,12 @@ export type ProductKind = 'quicpin' | 'nabi';
 
 export type DeviceAction = 'directions' | 'share' | 'sound' | 'amigo' | 'gestures';
 
-export type GestureTrigger = 'singleTap' | 'doubleTap' | 'longPress';
+export type GestureTrigger = 'tap' | 'doubleTap' | 'pressHold' | 'swipeUp' | 'swipeDown';
 
-export type GestureMap = Record<GestureTrigger, string>;
+/** Nabi gestures are set per use-case, e.g. music vs. presenting slides. */
+export type GestureCategory = 'entertainment' | 'productivity';
+
+export type GestureMap = Record<GestureCategory, Record<GestureTrigger, string>>;
 
 export interface Device {
   id: string;

@@ -119,7 +119,7 @@ export function Mockup() {
 
   const restart = () => {
     useApp.persist.clearStorage();
-    useApp.setState({ user: null, devices: [] });
+    useApp.getState().resetDemo();
     useNav.setState({ stack: [{ name: 'welcome' }], tab: 'home', direction: 'fade' });
     setRestartKey((k) => k + 1);
   };
