@@ -19,7 +19,7 @@ export function SetupScreen({ route }: { route: RouteOf<'setup'> }) {
   const { back, push } = useNav();
   const p = PRODUCTS[route.product];
   // Sized from both width and height so the art, steps and button fit without scrolling on 16:9 phones.
-  const stage = Math.min(250, vp.width * 0.6, (vp.height - vp.insets.top - vp.insets.bottom) * 0.3);
+  const stage = Math.min(250, vp.width * 0.6, (vp.height - vp.insets.top - vp.insets.bottom) * 0.28);
 
   return (
     <Screen footer={<Button onClick={() => push({ name: 'searching', product: route.product })}>Search for {p.name}</Button>}>
@@ -31,7 +31,8 @@ export function SetupScreen({ route }: { route: RouteOf<'setup'> }) {
         style={{
           display: 'grid',
           placeItems: 'center',
-          padding: `${vp.compactHeight ? space.xs : space.lg}px 0 ${vp.compactHeight ? space.md : space.xl}px`,
+          // clear breathing room under the title so the animation sits lower on the page
+          padding: `${vp.height < 720 ? space.lg : space.huge}px 0 ${vp.compactHeight ? space.md : space.xl}px`,
           // Quicpin's tab travels downward out of the tracker — give it clear room above the steps
           marginBottom: route.product === 'quicpin' ? (vp.compactHeight ? space.xs : space.xl) : 0,
         }}

@@ -25,7 +25,7 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
     name: 'Quicpin',
     blurb: 'Disposable trackers for bottles, passports, helmets and small items.',
     setupSteps: ['Keep Quicpin close to your phone', 'Pull the tab when ready', 'Start searching for Quicpin'],
-    searchingHint: 'Listening for the chime from your Quicpin',
+    searchingHint: 'Looking for Quicpin’s signal',
     actions: ['directions', 'share'],
   },
   nabi: {

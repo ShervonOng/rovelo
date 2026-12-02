@@ -126,16 +126,40 @@ const NB = {
 };
 
 /**
- * Loop (≈ 7 s): finger presses → Nabi dips slightly → the ring fills over
- * 5 s → status light glows → release → reset.
+ * Loop (8.6 s): finger presses → Nabi dips slightly → the ring fills over
+ * exactly 5 s → release → the status LED blinks 4 times → ring fades → reset.
  */
-const NB_LOOP = { duration: 7, repeat: Infinity, ease: 'linear' as const };
-const PRESS_IN = 0.06; // 0.4 s
-const DONE = PRESS_IN + 5 / 7; // ring complete after exactly 5 s of holding
-const NB_TIMES = [0, PRESS_IN, DONE, DONE + 0.04, 0.94, 1];
+const NB_DURATION = 8.6;
+const sec = (t: number) => t / NB_DURATION;
+const NB_LOOP = { duration: NB_DURATION, repeat: Infinity, ease: 'linear' as const };
+const PRESS = sec(0.4);
+const DONE = sec(0.4 + 5); // ring complete after exactly 5 s of holding
+const RELEASE = sec(5.7);
+const BLINKS = 4;
+const BLINK_ON = 0.25;
+const BLINK_PERIOD = 0.5;
+const BLINK_END = sec(5.4 + BLINKS * BLINK_PERIOD); // 7.4 s
+const FADE = sec(7.8);
+//                 start press  full   release  blinks done  ring gone  end
+const NB_TIMES = [0, PRESS, DONE, RELEASE, BLINK_END, FADE, 1];
+
+/** LED keyframes: off until the ring completes, then crisp on/off blinks. */
+const LED = (() => {
+  const times = [0, DONE];
+  const values = [0, 0];
+  for (let i = 0; i < BLINKS; i++) {
+    const t = 5.4 + i * BLINK_PERIOD;
+    times.push(sec(t + 0.03), sec(t + BLINK_ON), sec(t + BLINK_ON + 0.03), sec(t + BLINK_PERIOD));
+    values.push(1, 1, 0, 0);
+  }
+  times.push(1);
+  values.push(0);
+  return { times, values };
+})();
 
 export function NabiPressHold({ size }: { size: number }) {
   const ringR = 47;
+  const ledT = { ...NB_LOOP, times: LED.times };
   return (
     <div style={{ position: 'relative', width: size, height: size }} aria-hidden>
       {/* 5-second hold ring */}
@@ -150,18 +174,19 @@ export function NabiPressHold({ size }: { size: number }) {
           strokeWidth="2.4"
           strokeLinecap="round"
           initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: [0, 0, 1, 1, 1, 0], opacity: [0, 1, 1, 1, 0, 0] }}
+          animate={{ pathLength: [0, 0, 1, 1, 1, 1, 0], opacity: [0, 1, 1, 1, 1, 0, 0] }}
           transition={{ ...NB_LOOP, times: NB_TIMES }}
         />
       </svg>
 
-      <div style={{ position: 'absolute', inset: '9%' }}>
+      {/* Nabi sits well inside the ring */}
+      <div style={{ position: 'absolute', inset: '22%' }}>
         <m.svg
           viewBox="150 285 610 590"
           width="100%"
           height="100%"
           style={{ overflow: 'visible', transformOrigin: '50% 50%' }}
-          animate={{ scale: [1, 0.93, 0.93, 1, 1, 1] }}
+          animate={{ scale: [1, 0.93, 0.93, 1, 1, 1, 1] }}
           transition={{ ...NB_LOOP, times: NB_TIMES, ease: 'easeInOut' }}
         >
           <path d={NB.silhouette} {...stroke(LINE, 2)} fill="rgba(255,255,255,0.05)" />
@@ -170,26 +195,14 @@ export function NabiPressHold({ size }: { size: number }) {
             <path key={d} d={d} {...stroke(FINE, 1.2)} />
           ))}
           <path d={NB.recess} {...stroke(FINE, 1.2)} />
-          {/* status light — glows when pairing mode starts */}
-          <m.path
-            d={NB.indicatorOuter}
-            {...stroke(LINE, 1.2)}
-            animate={{ fill: ['rgba(235,123,85,0)', 'rgba(235,123,85,0)', 'rgba(235,123,85,0)', 'rgba(235,123,85,1)', 'rgba(235,123,85,1)', 'rgba(235,123,85,0)'] }}
-            transition={{ ...NB_LOOP, times: NB_TIMES }}
-          />
+          {/* status LED — blinks once pairing mode starts */}
+          <path d={NB.indicatorOuter} {...stroke(LINE, 1.2)} />
+          <m.path d={NB.indicatorOuter} fill={ACCENT} stroke="none" initial={{ opacity: 0 }} animate={{ opacity: LED.values }} transition={ledT} />
           <path d={NB.indicatorInner} {...stroke(LINE, 1)} />
-          <m.ellipse
-            cx="437"
-            cy="398"
-            rx="60"
-            ry="80"
-            fill="url(#nabi-glow)"
-            animate={{ opacity: [0, 0, 0, 1, 0.8, 0] }}
-            transition={{ ...NB_LOOP, times: NB_TIMES }}
-          />
+          <m.ellipse cx="437" cy="398" rx="70" ry="90" fill="url(#nabi-glow)" initial={{ opacity: 0 }} animate={{ opacity: LED.values }} transition={ledT} />
           <defs>
             <radialGradient id="nabi-glow">
-              <stop offset="0" stopColor={ACCENT} stopOpacity="0.55" />
+              <stop offset="0" stopColor={ACCENT} stopOpacity="0.6" />
               <stop offset="1" stopColor={ACCENT} stopOpacity="0" />
             </radialGradient>
           </defs>
@@ -203,7 +216,7 @@ export function NabiPressHold({ size }: { size: number }) {
             stroke="rgba(255,255,255,0.7)"
             strokeWidth="1.2"
             vectorEffect="non-scaling-stroke"
-            animate={{ opacity: [0, 1, 1, 0, 0, 0], scale: [1.3, 1, 1, 1.2, 1.2, 1.3] }}
+            animate={{ opacity: [0, 1, 1, 0, 0, 0, 0], scale: [1.3, 1, 1, 1.2, 1.2, 1.3, 1.3] }}
             style={{ transformOrigin: '455px 560px' }}
             transition={{ ...NB_LOOP, times: NB_TIMES, ease: 'easeOut' }}
           />
