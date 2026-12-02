@@ -1,0 +1,139 @@
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+import { safeStorage } from './storage';
+import type { Device, GestureMap, ProductKind } from '@/features/devices/types';
+import { PRODUCTS } from '@/features/devices/catalog';
+import type { Amigo } from '@/features/amigos/types';
+import { SAMPLE_AMIGOS } from '@/features/amigos/sample';
+
+export interface User {
+  name: string;
+  email: string;
+}
+
+export interface Settings {
+  notifications: boolean;
+  leftBehindAlerts: boolean;
+  haptics: boolean;
+  units: 'metric' | 'imperial';
+}
+
+interface AppState {
+  user: User | null;
+  devices: Device[];
+  amigos: Amigo[];
+  settings: Settings;
+
+  // session
+  signIn: (user: User, opts?: { returning?: boolean }) => void;
+  signOut: () => void;
+
+  // devices
+  addDevice: (input: { product: ProductKind; code: string; batteryPct: number; distanceM: number }) => Device;
+  updateDevice: (id: string, patch: Partial<Device>) => void;
+  setGestures: (id: string, g: GestureMap) => void;
+  removeDevice: (id: string) => void;
+
+  // amigos
+  toggleAmigoSharing: (id: string) => void;
+
+  // settings
+  updateSettings: (patch: Partial<Settings>) => void;
+}
+
+const minutesAgo = (m: number) => Date.now() - m * 60_000;
+
+/** Devices for a returning user, so the "re-entry" path shows a lived-in home. */
+function sampleDevices(): Device[] {
+  return [
+    {
+      id: 'd-4509',
+      code: '4509',
+      product: 'nabi',
+      name: 'House keys',
+      connected: true,
+      distanceM: 12,
+      batteryPct: 100,
+      lastSeenAt: minutesAgo(0),
+      leftBehindAlert: true,
+      sharing: false,
+      gestures: PRODUCTS.nabi.defaultGestures,
+      addedAt: minutesAgo(60 * 24 * 30),
+    },
+    {
+      id: 'd-2184',
+      code: '2184',
+      product: 'quicpin',
+      name: 'Passport',
+      connected: true,
+      distanceM: 3,
+      batteryPct: 86,
+      lastSeenAt: minutesAgo(2),
+      leftBehindAlert: true,
+      sharing: false,
+      addedAt: minutesAgo(60 * 24 * 12),
+    },
+    {
+      id: 'd-7731',
+      code: '7731',
+      product: 'quicpin',
+      name: 'Camera bag',
+      connected: false,
+      distanceM: 240,
+      batteryPct: 41,
+      lastSeenAt: minutesAgo(95),
+      leftBehindAlert: false,
+      sharing: false,
+      addedAt: minutesAgo(60 * 24 * 4),
+    },
+  ];
+}
+
+export const useApp = create<AppState>()(
+  persist(
+    (set, get) => ({
+      user: null,
+      devices: [],
+      amigos: SAMPLE_AMIGOS,
+      settings: { notifications: true, leftBehindAlerts: true, haptics: true, units: 'metric' },
+
+      signIn: (user, opts) =>
+        set({ user, devices: opts?.returning ? sampleDevices() : [], amigos: SAMPLE_AMIGOS }),
+      signOut: () => set({ user: null, devices: [] }),
+
+      addDevice: ({ product, code, batteryPct, distanceM }) => {
+        const spec = PRODUCTS[product];
+        const sameKind = get().devices.filter((d) => d.product === product).length;
+        const device: Device = {
+          id: `d-${code}-${Date.now().toString(36)}`,
+          code,
+          product,
+          name: sameKind ? `${spec.name} ${sameKind + 1}` : spec.name,
+          connected: true,
+          distanceM,
+          batteryPct,
+          lastSeenAt: Date.now(),
+          leftBehindAlert: true,
+          sharing: false,
+          gestures: spec.defaultGestures,
+          addedAt: Date.now(),
+        };
+        set((s) => ({ devices: [...s.devices, device] }));
+        return device;
+      },
+      updateDevice: (id, patch) =>
+        set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
+      setGestures: (id, gestures) =>
+        set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, gestures } : d)) })),
+      removeDevice: (id) => set((s) => ({ devices: s.devices.filter((d) => d.id !== id) })),
+
+      toggleAmigoSharing: (id) =>
+        set((s) => ({ amigos: s.amigos.map((a) => (a.id === id ? { ...a, sharing: !a.sharing } : a)) })),
+
+      updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
+    }),
+    { name: 'rovelo.v1', storage: safeStorage, version: 1 },
+  ),
+);
+
+export const useDevice = (id: string) => useApp((s) => s.devices.find((d) => d.id === id));
