@@ -7,7 +7,7 @@ import type { ProductKind } from '../types';
  * Product renders (from the industrial-design team), background removed.
  * Images are fitted inside a `size × size` box so every product sits on the
  * same grid regardless of its proportions. To update a product's look, replace
- * its file in `src/assets/products/` (scripts in the repo history crop them).
+ * its file in `src/assets/products/` (`tools/prep_products.py` crops new renders).
  */
 const IMAGES: Record<ProductKind, { src: string; alt: string }> = {
   nabi: { src: nabiImg, alt: 'Nabi' },
