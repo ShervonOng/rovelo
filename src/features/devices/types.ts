@@ -48,6 +48,8 @@ export interface AmigoInvite {
   id: string;
   email: string;
   sentAt: number;
+  /** Group the friend joins when they accept. */
+  groupId?: string;
 }
 
 export type Proximity = 'here' | 'near' | 'nearby' | 'far';

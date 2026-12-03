@@ -1,5 +1,5 @@
 import { useId, useState, type ReactNode } from 'react';
-import { ChevronRight, Eye, EyeOff } from 'lucide-react';
+import { ChevronDown, ChevronRight, Eye, EyeOff } from 'lucide-react';
 import { color, font, radius, space, touch } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { Text } from './Text';
@@ -318,6 +318,114 @@ export function TextArea({
           lineHeight: 1.45,
         }}
       />
+    </div>
+  );
+}
+
+/** Native dropdown (opens the platform picker on phones), styled to match TextField. */
+export function Select({
+  label,
+  value,
+  onChange,
+  options,
+  hideLabel,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+  hideLabel?: boolean;
+}) {
+  const id = useId();
+  const { typeScale } = useAppViewport();
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: space.xs }}>
+      <label htmlFor={id} style={hideLabel ? { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' } : undefined}>
+        <Text variant="caption" as="span" color={color.textSecondary}>
+          {label}
+        </Text>
+      </label>
+      <div style={{ position: 'relative' }}>
+        <select
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          style={{
+            width: '100%',
+            height: touch.primary,
+            padding: `0 ${touch.min}px 0 ${space.md}px`,
+            borderRadius: radius.sm + 4,
+            border: 0,
+            outline: 'none',
+            appearance: 'none',
+            WebkitAppearance: 'none',
+            background: color.surface,
+            boxShadow: `inset 0 0 0 1px ${color.hairline}`,
+            color: color.text,
+            fontFamily: font.sans,
+            fontSize: Math.max(16, 16 * typeScale),
+            cursor: 'pointer',
+          }}
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value} style={{ color: '#1A1A1A' }}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown size={18} color={color.textSecondary} style={{ position: 'absolute', right: space.md, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }} />
+      </div>
+    </div>
+  );
+}
+
+/** Equal-width segmented choice (≤ 3 options). */
+export function Segmented<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: T; label: string; disabled?: boolean }[];
+}) {
+  return (
+    <div role="radiogroup" aria-label={label} style={{ display: 'flex', padding: 4, gap: 4, borderRadius: radius.pill, background: color.surface, boxShadow: `inset 0 0 0 1px ${color.hairline}` }}>
+      {options.map((o) => {
+        const on = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            disabled={o.disabled}
+            onClick={() => {
+              haptic('light');
+              onChange(o.value);
+            }}
+            style={{
+              flex: 1,
+              minWidth: 0,
+              height: 44,
+              borderRadius: radius.pill,
+              fontFamily: font.sans,
+              fontWeight: 700,
+              fontSize: 14,
+              whiteSpace: 'nowrap',
+              background: on ? color.accent : 'transparent',
+              color: on ? color.onAccent : color.textSecondary,
+              opacity: o.disabled ? 0.38 : 1,
+              cursor: o.disabled ? 'default' : 'pointer',
+              transition: 'background 200ms ease, color 200ms ease',
+            }}
+          >
+            {o.label}
+          </button>
+        );
+      })}
     </div>
   );
 }

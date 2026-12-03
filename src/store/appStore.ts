@@ -3,8 +3,8 @@ import { persist } from 'zustand/middleware';
 import { safeStorage } from './storage';
 import type { Device, GestureMap, LostMode, ProductKind } from '@/features/devices/types';
 import { PRODUCTS, defaultGestures } from '@/features/devices/catalog';
-import type { Amigo } from '@/features/amigos/types';
-import { SAMPLE_AMIGOS } from '@/features/amigos/sample';
+import type { Amigo, AmigoGroup } from '@/features/amigos/types';
+import { SAMPLE_AMIGOS, SAMPLE_GROUPS } from '@/features/amigos/sample';
 
 export interface User {
   name: string;
@@ -24,6 +24,7 @@ interface AppState {
   user: User | null;
   devices: Device[];
   amigos: Amigo[];
+  groups: AmigoGroup[];
   settings: Settings;
 
   // session
@@ -35,7 +36,10 @@ interface AppState {
   addDevice: (input: { product: ProductKind; code: string; batteryPct: number; distanceM: number }) => Device;
   updateDevice: (id: string, patch: Partial<Device>) => void;
   setGestures: (id: string, g: GestureMap) => void;
-  sendInvite: (deviceId: string, email: string) => void;
+  sendInvite: (deviceId: string, email: string, groupId?: string) => void;
+  /** Creates a group (or returns the existing one with that name) and returns its id. */
+  createGroup: (name: string) => string;
+  setAmigoGroup: (amigoId: string, groupId?: string) => void;
   cancelInvite: (deviceId: string, inviteId: string) => void;
   addAmigoToDevice: (deviceId: string, amigoId: string) => void;
   setLost: (deviceId: string, lost: LostMode | null) => void;
@@ -80,7 +84,7 @@ function sampleDevices(): Device[] {
       gestures: defaultGestures(),
       place: randomPlace(),
       amigoIds: ['a1', 'a2'],
-      invites: [{ id: 'inv-1', email: 'sam.lee@gmail.com', sentAt: minutesAgo(60 * 26) }],
+      invites: [{ id: 'inv-1', email: 'sam.lee@gmail.com', sentAt: minutesAgo(60 * 26), groupId: 'g-run' }],
       addedAt: minutesAgo(60 * 24 * 30),
     },
     {
@@ -120,10 +124,17 @@ export const useApp = create<AppState>()(
       user: null,
       devices: [],
       amigos: SAMPLE_AMIGOS,
+      groups: [],
       settings: { notifications: true, leftBehindAlerts: true, haptics: true, units: 'metric' },
 
       signIn: (user, opts) =>
-        set({ user, devices: opts?.returning ? sampleDevices() : [], amigos: SAMPLE_AMIGOS }),
+        set({
+          user,
+          devices: opts?.returning ? sampleDevices() : [],
+          // new accounts start with no groups; amigos lose sample groups so the first group is created by the user
+          amigos: opts?.returning ? SAMPLE_AMIGOS : SAMPLE_AMIGOS.map((a) => ({ ...a, groupId: undefined })),
+          groups: opts?.returning ? SAMPLE_GROUPS : [],
+        }),
       signOut: () => set({ user: null, devices: [] }),
       updateUser: (patch) => set((s) => (s.user ? { user: { ...s.user, ...patch } } : {})),
 
@@ -152,11 +163,20 @@ export const useApp = create<AppState>()(
         set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
       setGestures: (id, gestures) =>
         set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, gestures } : d)) })),
-      sendInvite: (deviceId, email) =>
+      createGroup: (name) => {
+        const existing = get().groups.find((g) => g.name.toLowerCase() === name.trim().toLowerCase());
+        if (existing) return existing.id;
+        const id = `g-${Date.now().toString(36)}`;
+        set((s) => ({ groups: [...s.groups, { id, name: name.trim() }] }));
+        return id;
+      },
+      setAmigoGroup: (amigoId, groupId) =>
+        set((s) => ({ amigos: s.amigos.map((a) => (a.id === amigoId ? { ...a, groupId } : a)) })),
+      sendInvite: (deviceId, email, groupId) =>
         set((s) => ({
           devices: s.devices.map((d) =>
             d.id === deviceId
-              ? { ...d, invites: [...(d.invites ?? []), { id: `inv-${Date.now().toString(36)}`, email, sentAt: Date.now() }] }
+              ? { ...d, invites: [...(d.invites ?? []), { id: `inv-${Date.now().toString(36)}`, email, sentAt: Date.now(), groupId }] }
               : d,
           ),
         })),
@@ -177,7 +197,7 @@ export const useApp = create<AppState>()(
       appVersion: '0.1.0',
       availableVersion: '0.2.0',
       installUpdate: () => set((s) => ({ appVersion: s.availableVersion ?? s.appVersion, availableVersion: null })),
-      resetDemo: () => set({ user: null, devices: [], amigos: SAMPLE_AMIGOS, appVersion: '0.1.0', availableVersion: '0.2.0' }),
+      resetDemo: () => set({ user: null, devices: [], amigos: SAMPLE_AMIGOS, groups: [], appVersion: '0.1.0', availableVersion: '0.2.0' }),
 
       toggleAmigoSharing: (id) =>
         set((s) => ({ amigos: s.amigos.map((a) => (a.id === id ? { ...a, sharing: !a.sharing } : a)) })),

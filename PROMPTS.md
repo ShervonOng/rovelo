@@ -239,3 +239,14 @@ Nabi 2
 Kallang Ave, Singapore"  and Distance word is abit further apart.
 3. Right now the lost mode will become darkened when activated. It should remain highlighted when lost mode is on.
 4. In lost mode the small top right graphic beside device id should either say connected or out of range
+
+---
+
+## 22 · Amigo groups, buzzer tones — 3 Dec 2026, 14:24
+
+In find my amigo pull up tab.
+The first read should be a option of either adding to an existing amigo group or into a new group or no group. Then in the same page, a drop down will show accordingly.
+
+Then after the scan to connect and the or invite by email will show.
+
+I also want to add a feature where users can create their own unique buzzer tone for their friend groups. Propose how that can be added in.

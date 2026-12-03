@@ -4,7 +4,7 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { QrCode } from '@/components/ui/QrCode';
-import { Row, RowGroup, TextField } from '@/components/ui/Form';
+import { Row, RowGroup, Segmented, Select, TextField } from '@/components/ui/Form';
 import { toast } from '@/components/ui/Toast';
 import { color, font, radius, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
@@ -59,6 +59,8 @@ export function AmigoSheet({ device, open, onClose }: { device: Device; open: bo
   const user = useApp((s) => s.user);
   const cancelInvite = useApp((s) => s.cancelInvite);
 
+  const groups = useApp((s) => s.groups);
+  const groupName = (id?: string) => groups.find((g) => g.id === id)?.name;
   const sharing = amigos.filter((a) => (device.amigoIds ?? []).includes(a.id));
   const pending = device.invites ?? [];
   const [inviting, setInviting] = useState(false);
@@ -91,7 +93,7 @@ export function AmigoSheet({ device, open, onClose }: { device: Device; open: bo
               key={a.id}
               icon={<AmigoAvatar amigo={a} size={36} />}
               label={a.name}
-              detail={`${a.place} · ${formatDistance(a.distanceM, units)}`}
+              detail={[groupName(a.groupId), a.place, formatDistance(a.distanceM, units)].filter(Boolean).join(' · ')}
               control={
                 <IconButton label={`Directions to ${a.name}`} onClick={() => toast(`Opening directions to ${a.name}`)}>
                   <Navigation size={18} />
@@ -102,6 +104,7 @@ export function AmigoSheet({ device, open, onClose }: { device: Device; open: bo
         </RowGroup>
         <PendingRequests
           invites={pending}
+          groupName={groupName}
           onCancel={(id, email) => {
             cancelInvite(device.id, id);
             toast(`Request to ${email} cancelled`);
@@ -115,7 +118,15 @@ export function AmigoSheet({ device, open, onClose }: { device: Device; open: bo
   );
 }
 
-function PendingRequests({ invites, onCancel }: { invites: NonNullable<Device['invites']>; onCancel: (id: string, email: string) => void }) {
+function PendingRequests({
+  invites,
+  onCancel,
+  groupName,
+}: {
+  invites: NonNullable<Device['invites']>;
+  onCancel: (id: string, email: string) => void;
+  groupName?: (id?: string) => string | undefined;
+}) {
   return (
     <RowGroup title="Pending requests">
       {invites.length ? (
@@ -124,7 +135,7 @@ function PendingRequests({ invites, onCancel }: { invites: NonNullable<Device['i
             key={inv.id}
             icon={<Mail size={18} />}
             label={inv.email}
-            detail={`${sentAgo(inv.sentAt)} · waiting for reply`}
+            detail={[groupName?.(inv.groupId), sentAgo(inv.sentAt), 'waiting for reply'].filter(Boolean).join(' · ')}
             control={
               <button
                 type="button"
@@ -150,6 +161,27 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
   const cancelInvite = useApp((s) => s.cancelInvite);
   const addAmigo = useApp((s) => s.addAmigoToDevice);
   const amigos = useApp((s) => s.amigos);
+  const groups = useApp((s) => s.groups);
+  const createGroup = useApp((s) => s.createGroup);
+  const setAmigoGroup = useApp((s) => s.setAmigoGroup);
+
+  // Step 1 on this page: which group should the new Amigo join?
+  type GroupMode = 'existing' | 'new' | 'none';
+  const [mode, setMode] = useState<GroupMode>(groups.length ? 'existing' : 'none');
+  const [groupId, setGroupId] = useState(groups[0]?.id ?? '');
+  const [newGroup, setNewGroup] = useState('');
+  const [groupError, setGroupError] = useState<string>();
+
+  /** Resolves the chosen group (creating a new one if needed). `false` = not ready yet. */
+  const resolveGroup = (): string | undefined | false => {
+    if (mode === 'none') return undefined;
+    if (mode === 'existing') return groupId || undefined;
+    if (!newGroup.trim()) {
+      setGroupError('Name your new group first');
+      return false;
+    }
+    return createGroup(newGroup);
+  };
 
   // Mockup only: tapping the QR code simulates a friend scanning it, so the
   // "already shared" flow can be previewed. A real build connects when the
@@ -157,25 +189,72 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
   const simulateScan = () => {
     const next = amigos.find((a) => !(device.amigoIds ?? []).includes(a.id));
     if (!next) return toast('Everyone in your contacts is already connected');
+    const g = resolveGroup();
+    if (g === false) return;
+    setAmigoGroup(next.id, g);
     addAmigo(device.id, next.id);
     toast(`${next.name} scanned your code — now sharing ${device.name}`);
   };
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
-  const link = `rovelo://amigo/invite/${device.code}?from=${encodeURIComponent(inviterName)}`;
+  const chosenGroup = mode === 'existing' ? groups.find((g) => g.id === groupId)?.name : mode === 'new' ? newGroup.trim() : '';
+  const link = `rovelo://amigo/invite/${device.code}?from=${encodeURIComponent(inviterName)}${chosenGroup ? `&group=${encodeURIComponent(chosenGroup)}` : ''}`;
   const qrSize = Math.min(180, vp.contentWidth * 0.46);
 
   const send = () => {
     const v = email.trim();
     if (!isEmail(v)) return setError('Enter your friend’s email');
     if ((device.invites ?? []).some((i) => i.email.toLowerCase() === v.toLowerCase())) return setError('You’ve already sent them a request');
-    sendInvite(device.id, v);
+    const g = resolveGroup();
+    if (g === false) return;
+    sendInvite(device.id, v, g);
     toast(`Request sent to ${v}`);
     setEmail('');
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: space.xl }}>
+      {/* Group — decided first, applies to both QR and email invites */}
+      <section style={{ display: 'flex', flexDirection: 'column', gap: space.sm }}>
+        <Text variant="micro" color={color.textMuted} style={{ paddingLeft: space.xxs }}>
+          Add to a group
+        </Text>
+        <Segmented<GroupMode>
+          label="Add to a group"
+          value={mode}
+          onChange={(m) => {
+            setMode(m);
+            setGroupError(undefined);
+          }}
+          options={[
+            { value: 'existing', label: 'Existing', disabled: !groups.length },
+            { value: 'new', label: 'New group' },
+            { value: 'none', label: 'No group' },
+          ]}
+        />
+        {mode === 'existing' ? (
+          <Select label="Group" hideLabel value={groupId} onChange={setGroupId} options={groups.map((g) => ({ value: g.id, label: g.name }))} />
+        ) : mode === 'new' ? (
+          <TextField
+            label="New group name"
+            hideLabel
+            value={newGroup}
+            onChange={(v) => (setNewGroup(v), setGroupError(undefined))}
+            placeholder="Name your group, e.g. Weekend hikers"
+            error={groupError}
+          />
+        ) : (
+          <Text variant="caption" color={color.textMuted} style={{ paddingLeft: space.xxs }}>
+            They’ll be added as an individual Amigo.
+          </Text>
+        )}
+        {!groups.length && mode !== 'new' ? (
+          <Text variant="caption" color={color.textMuted} style={{ paddingLeft: space.xxs }}>
+            No groups yet — choose “New group” to start one.
+          </Text>
+        ) : null}
+      </section>
+
       {/* QR code */}
       <section style={{ display: 'flex', flexDirection: 'column', gap: space.xs }}>
         <Text variant="micro" color={color.textMuted} style={{ paddingLeft: space.xxs }}>

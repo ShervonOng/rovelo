@@ -8,4 +8,12 @@ export interface Amigo {
   sharing: boolean;
   /** Avatar tint, picked from the palette. */
   tint: string;
+  /** Friend group this Amigo belongs to (optional). */
+  groupId?: string;
+}
+
+/** A named circle of Amigos, e.g. "Family" or "Running club". */
+export interface AmigoGroup {
+  id: string;
+  name: string;
 }
