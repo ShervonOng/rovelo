@@ -14,12 +14,16 @@ import { NabiPressHold, QuicpinPullTab } from './components/linework/Linework';
  * physical step — Quicpin's tab being pulled, Nabi being pressed and held for
  * 5 s — so the user only has to watch, then tap the one primary button.
  */
+/** Distance from the bottom of the top-bar title text to the bottom of the top bar (incl. its margin). */
+const TITLE_TO_BAR_BOTTOM = 28;
+
 export function SetupScreen({ route }: { route: RouteOf<'setup'> }) {
   const vp = useAppViewport();
   const { back, push } = useNav();
   const p = PRODUCTS[route.product];
   // Sized from both width and height so the art, steps and button fit without scrolling on 16:9 phones.
   const stage = Math.min(250, vp.width * 0.6, (vp.height - vp.insets.top - vp.insets.bottom) * 0.28);
+  const gap = vp.height < 720 ? space.xxl : space.huge;
 
   return (
     <Screen footer={<Button onClick={() => push({ name: 'searching', product: route.product })}>Search for {p.name}</Button>}>
@@ -31,10 +35,10 @@ export function SetupScreen({ route }: { route: RouteOf<'setup'> }) {
         style={{
           display: 'grid',
           placeItems: 'center',
-          // clear breathing room under the title so the animation sits lower on the page
-          padding: `${vp.height < 720 ? space.lg : space.huge}px 0 ${vp.compactHeight ? space.md : space.xl}px`,
-          // Quicpin's tab travels downward out of the tracker — give it clear room above the steps
-          marginBottom: route.product === 'quicpin' ? (vp.compactHeight ? space.xs : space.xl) : 0,
+          // Equal space above and below the art: title text → art = art → steps.
+          // The top bar already adds TITLE_TO_BAR_BOTTOM below the title text, so subtract it.
+          paddingTop: Math.max(0, gap - TITLE_TO_BAR_BOTTOM),
+          paddingBottom: gap,
         }}
       >
         {route.product === 'nabi' ? <NabiPressHold size={stage} /> : <QuicpinPullTab size={stage * 0.92} />}

@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { motion as m } from 'motion/react';
 import { color } from '@/design/tokens';
 
@@ -58,9 +58,11 @@ const WAKE_O = [0, 0, 0.2, 1, 1, 0, 0, 0];
 const SLOT_Y = 640;
 /**
  * Frame centred on the tracker body + tab (x ≈ 493) rather than the drawing's
- * outer edges, with just enough room below for the tab's exit.
+ * outer edges. Vertically it hugs the art: top of the backing (y ≈ 41) to the
+ * bottom of the fully pulled-out tab (y ≈ 1089), so spacing set around the
+ * frame matches what you see. The last bit of the fade-out drift overflows.
  */
-const QP_VIEWBOX = { x: 40, y: -20, w: 906, h: 1190 };
+const QP_VIEWBOX = { x: 40, y: 36, w: 906, h: 1060 };
 
 export function QuicpinPullTab({ size }: { size: number }) {
   const uid = useId().replace(/:/g, '');
@@ -157,11 +159,47 @@ const LED = (() => {
   return { times, values };
 })();
 
+/** Seconds left in the 5 s hold, synced to the animation loop (null outside the hold). */
+function useHoldCountdown(): number | null {
+  const [left, setLeft] = useState<number | null>(5);
+  useEffect(() => {
+    const t0 = performance.now();
+    const id = setInterval(() => {
+      const e = ((performance.now() - t0) / 1000) % NB_DURATION;
+      setLeft(e < 5.4 ? Math.min(5, Math.ceil(5.4 - e)) : null);
+    }, 50);
+    return () => clearInterval(id);
+  }, []);
+  return left;
+}
+
 export function NabiPressHold({ size }: { size: number }) {
-  const ringR = 47;
+  const ringR = 48.6; // ring outer edge sits on the box edge, so layout spacing is exact
   const ledT = { ...NB_LOOP, times: LED.times };
+  const left = useHoldCountdown();
   return (
     <div style={{ position: 'relative', width: size, height: size }} aria-hidden>
+      {/* 5 → 1 countdown, inside the ring under Nabi */}
+      <div
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: '7%',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'baseline',
+          gap: 2,
+          fontFamily: "'Fraunces Variable', Georgia, serif",
+          fontStyle: 'italic',
+          color: '#FFF8F2',
+          opacity: left === null ? 0 : 1,
+          transition: 'opacity 250ms ease',
+        }}
+      >
+        <span style={{ fontSize: Math.round(size * 0.1), lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{left ?? 5}</span>
+        <span style={{ fontSize: Math.round(size * 0.055), opacity: 0.7 }}>s</span>
+      </div>
       {/* 5-second hold ring */}
       <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: 'absolute', inset: 0, transform: 'rotate(-90deg)' }}>
         <circle cx="50" cy="50" r={ringR} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1.2" strokeDasharray="1 3" />
