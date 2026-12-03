@@ -33,7 +33,7 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
     name: 'Nabi',
     blurb: 'A charm for keys and bags — with sound, gestures and find-your-friend features.',
     setupSteps: ['Keep Nabi close to your phone', 'Press and hold Nabi for 5 seconds', 'Start searching for Nabi'],
-    searchingHint: 'Hold on — Nabi glows softly once it is found',
+    searchingHint: 'Looking for Nabi’s signal',
     actions: ['directions', 'share', 'sound', 'amigo', 'gestures'],
   },
 };
