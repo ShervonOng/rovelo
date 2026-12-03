@@ -216,21 +216,27 @@ export function GroupSheet({ groupId, open, onClose }: { groupId: string | null;
       <Sheet open={open} onClose={onClose} onBack={back('overview')} title="Amigos" subtitle={`You and ${plural(members.length, 'Amigo')} in ${g.name}`}>
         <div style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}>
           {(() => {
-            // Admins first, members after — two separate sections
+            // One list: admins on top, members below. The stronger divider sits
+            // between the two blocks and moves whenever someone is promoted or demoted.
             const people = [
               { id: ME, name: 'You', icon: <Avatar user={user} size={36} /> },
               ...members.map((a) => ({ id: a.id, name: a.name, icon: <AmigoAvatar amigo={a} size={36} /> })),
             ];
-            const row = (p: (typeof people)[number]) => (
-              <Row key={p.id} avatar icon={p.icon} label={p.name} onClick={admin ? () => (setMemberId(p.id), setStep('member')) : undefined} />
-            );
             const admins = people.filter((p) => isAdmin(g, p.id));
             const regular = people.filter((p) => !isAdmin(g, p.id));
             return (
-              <>
-                <RowGroup title={plural(admins.length, 'Admin')}>{admins.map(row)}</RowGroup>
-                {regular.length ? <RowGroup title={plural(regular.length, 'Member')}>{regular.map(row)}</RowGroup> : null}
-              </>
+              <RowGroup dividerAt={admins.length && regular.length ? admins.length : undefined}>
+                {[...admins, ...regular].map((p) => (
+                  <Row
+                    key={p.id}
+                    avatar
+                    icon={p.icon}
+                    label={p.name}
+                    detail={isAdmin(g, p.id) ? 'Admin' : 'Member'}
+                    onClick={admin ? () => (setMemberId(p.id), setStep('member')) : undefined}
+                  />
+                ))}
+              </RowGroup>
             );
           })()}
           {admin ? (
