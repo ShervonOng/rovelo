@@ -295,7 +295,20 @@ export function NabiPressHold({ size }: { size: number }) {
             style={{ position: 'absolute', inset: 0, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 4 }}
           >
             {left === null ? (
-              <span style={{ fontSize: Math.round(size * 0.06), opacity: 0.85, whiteSpace: 'nowrap' }}>Looking for Nabi’s signal</span>
+              // plain sans, upright, regular weight — a status line, so it reads easily at a small size
+              <span
+                style={{
+                  fontFamily: "'Plus Jakarta Sans', -apple-system, 'Segoe UI', Roboto, sans-serif",
+                  fontStyle: 'normal',
+                  fontWeight: 500,
+                  fontSize: Math.max(14, Math.round(size * 0.062)),
+                  letterSpacing: '0.01em',
+                  color: 'rgba(255,248,242,0.88)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                Looking for Nabi’s signal
+              </span>
             ) : (
               <>
                 <span style={{ fontSize: Math.round(size * 0.06), opacity: 0.7 }}>hold</span>

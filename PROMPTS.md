@@ -296,3 +296,9 @@ The set up nabi page, for the animation looks better now. But the fingertip disa
 
 2. Instead of just saying 5s. Update it to "hold 5s" then count down the number the "hold" text the same size as the "s"
 3. When count down is finished. In the same line say "looking for nabi's signal"
+
+---
+
+## 27 · Signal text legibility — 3 Dec 2026, 15:05
+
+the "Looking for Nabi's signal" italics  and bold doesnt quite work. It's hard to read
