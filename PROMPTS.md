@@ -370,3 +370,15 @@ Lets just remove the lines between members and only have a line between Admins a
 Right now when there is a notification for a product that is left behind. For example the camera bag. When i go into camera bag and see the settings the left behind alert is actually already off. So it should reflect as a alert turned on. 
 
 And from the same page if i were to now turn it off. In my Devices page it should not show the notification anymore.
+
+---
+
+## 37 · New devices too — 3 Dec 2026, 17:21
+
+Update this behaviour for all future new devices added. Not just to the current demo.
+
+---
+
+## 38 · Profile section order — 3 Dec 2026, 17:32
+
+In Profile page, swap account and amigo group sections
