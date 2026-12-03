@@ -26,7 +26,9 @@ export function HomeScreen() {
   const dismissed = useApp((s) => s.dismissedAlerts);
   const dismissAlert = useApp((s) => s.dismissAlert);
   const away = devices.filter((d) => !d.connected);
-  const reminder = away.find((d) => !dismissed.includes(d.id));
+  const alertsOn = useApp((s) => s.settings.leftBehindAlerts);
+  // Only trackers with their left-behind alert on (and alerts on overall) get a reminder
+  const reminder = alertsOn ? away.find((d) => d.leftBehindAlert && !dismissed.includes(d.id)) : undefined;
   const summary = devices.length
     ? `${connected} connected${away.length ? ` · ${away.length} out of range` : ''}`
     : 'Add your first tracker to get started';

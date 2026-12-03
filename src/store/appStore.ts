@@ -123,7 +123,7 @@ function sampleDevices(): Device[] {
       distanceM: 240,
       batteryPct: 41,
       lastSeenAt: minutesAgo(95),
-      leftBehindAlert: false,
+      leftBehindAlert: true,
       sharing: false,
       addedAt: minutesAgo(60 * 24 * 4),
     },
@@ -174,8 +174,8 @@ export const useApp = create<AppState>()(
       updateDevice: (id, patch) =>
         set((s) => ({
           devices: s.devices.map((d) => (d.id === id ? { ...d, ...patch } : d)),
-          // back in range → its reminder can show again next time it's left behind
-          dismissedAlerts: patch.connected ? s.dismissedAlerts.filter((x) => x !== id) : s.dismissedAlerts,
+          // back in range, or its alert switched back on → its reminder can show again
+          dismissedAlerts: patch.connected || patch.leftBehindAlert ? s.dismissedAlerts.filter((x) => x !== id) : s.dismissedAlerts,
         })),
       setGestures: (id, gestures) =>
         set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, gestures } : d)) })),
@@ -246,7 +246,7 @@ export const useApp = create<AppState>()(
     {
       name: 'rovelo.v1',
       storage: safeStorage,
-      version: 3,
+      version: 4,
       // v1 stored three flat Nabi gestures; v2 stores them per category.
       // v3: trackers paired before rough locations existed get one.
       migrate: (persisted, version) => {
@@ -256,6 +256,10 @@ export const useApp = create<AppState>()(
         }
         if (version < 3 && s.devices) {
           s.devices = s.devices.map((d) => (d.place ? d : { ...d, place: randomPlace() }));
+        }
+        if (version < 4 && s.devices) {
+          // v4: the sample Camera bag had its alert off while still showing a reminder
+          s.devices = s.devices.map((d) => (d.id === 'd-7731' ? { ...d, leftBehindAlert: true } : d));
         }
         return s as AppState;
       },
