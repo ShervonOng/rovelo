@@ -10,9 +10,9 @@ import { useDevice } from '@/store/appStore';
 import { PRODUCTS } from './catalog';
 import { ProductArt } from './components/ProductArt';
 
-const FEEDBACK_MS = 1500;
+const FEEDBACK_MS = 2000; // 1.5 s feedback + 0.5 s extra hold
 
-/** "Successful pairing — 1.5 s feedback — tap to go to next page." */
+/** "Successful pairing" — held for 2 s (or tap) before going to the next page. */
 export function PairedScreen({ route }: { route: RouteOf<'paired'> }) {
   const vp = useAppViewport();
   const finishFlow = useNav((s) => s.finishFlow);
