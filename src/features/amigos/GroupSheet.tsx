@@ -225,7 +225,7 @@ export function GroupSheet({ groupId, open, onClose }: { groupId: string | null;
             const admins = people.filter((p) => isAdmin(g, p.id));
             const regular = people.filter((p) => !isAdmin(g, p.id));
             return (
-              <RowGroup dividerAt={admins.length && regular.length ? admins.length : undefined}>
+              <RowGroup blockDividerOnly dividerAt={admins.length && regular.length ? admins.length : undefined}>
                 {[...admins, ...regular].map((p) => (
                   <Row
                     key={p.id}

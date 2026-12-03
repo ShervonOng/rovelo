@@ -356,3 +356,9 @@ Some pages are still not correctly synced in the border color. It's like the pre
 ## 34 · Admin divider, not two sections — 3 Dec 2026, 17:11
 
 For Amigo's admin management, separating it into 2 sections is not what i meant. I meant as what you have before but there was a bug in where the divider line ended up when a new admin was added. The line does not shift down. to separate admins and members.
+
+---
+
+## 35 · Only one line in the Amigos list — 3 Dec 2026, 17:14
+
+Lets just remove the lines between members and only have a line between Admins and members

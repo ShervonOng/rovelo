@@ -223,7 +223,7 @@ export function Row({
 }
 
 /** Groups rows into a single glass card — chunks of ≤ 5 (Miller's law). */
-export function RowGroup({ title, children, dividerAt }: { title?: string; children: ReactNode; /** Index of the row that starts a new block; gets a stronger divider above it. */ dividerAt?: number }) {
+export function RowGroup({ title, children, dividerAt, blockDividerOnly }: { title?: string; children: ReactNode; /** Index of the row that starts a new block; gets a stronger divider above it. */ dividerAt?: number; /** Hide the lines between rows, keeping only the block divider. */ blockDividerOnly?: boolean }) {
   return (
     <section style={{ display: 'flex', flexDirection: 'column', gap: space.xs }}>
       {title ? (
@@ -245,7 +245,7 @@ export function RowGroup({ title, children, dividerAt }: { title?: string; child
           ? children.filter(Boolean).map((c, i) => (
               <div
                 key={(c as { key?: string | null })?.key ?? i}
-                style={{ borderTop: !i ? undefined : i === dividerAt ? '2px solid rgba(255,255,255,0.32)' : `1px solid ${color.hairline}` }}
+                style={{ borderTop: !i ? undefined : i === dividerAt ? '2px solid rgba(255,255,255,0.32)' : blockDividerOnly ? undefined : `1px solid ${color.hairline}` }}
               >
                 {c}
               </div>
