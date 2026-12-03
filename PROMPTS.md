@@ -270,3 +270,13 @@ Nabi has a buzzer, that is monotone, no changes in pitch.
 - This feature should be assimilated to the Find my Amigo creation tab or in the Amigo tab management in the profile.
 
 3. Right now the drop down for the existing groups looks off brand. Follow the brand colors.
+
+---
+
+## 24 · Profile order, avatar fix, Nabi press delay — 3 Dec 2026, 14:50
+
+*Attached: crop of two Amigo avatars showing a grey square behind each circle.*
+
+1. In Profile tab, swap the Amigo and account sections.
+2. There seems to be a bug around the profile circles for amigos. Like a grey sqround around the circle. Please remove the grey sqround.
+3. In the Set up nabi page. The current animation for Nabi shows the nabi already pressed. Delay the press for 0.5 sec, at least some time for the user to see the action of pressing. Adjust the timer accordingly.

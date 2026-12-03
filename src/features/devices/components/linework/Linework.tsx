@@ -128,25 +128,28 @@ const NB = {
 };
 
 /**
- * Loop (10.2 s): finger presses → Nabi dips slightly → the ring fills over
+ * Loop (10.7 s): finger appears → after 0.5 s it presses → Nabi dips slightly → the ring fills over
  * exactly 5 s → release → the status LED slowly blinks 3 times (pairing
  * mode) → ring fades → reset.
  */
 const BLINKS = 3;
 const BLINK_PERIOD = 1.4; // slow: 1.4 s per blink
 const BLINK_FADE = 0.45; // soft fade in / out rather than a hard switch
-const BLINK_START = 5.4;
+const PRESS_START_S = 0.5; // finger hovers before pressing, so the press is visible
+const HOLD_START_S = PRESS_START_S + 0.4; // fully pressed — the 5 s hold starts here
+const BLINK_START = HOLD_START_S + 5;
 const BLINK_END_S = BLINK_START + BLINKS * BLINK_PERIOD; // 9.6 s
 const NB_DURATION = BLINK_END_S + 0.6;
 const sec = (t: number) => t / NB_DURATION;
 const NB_LOOP = { duration: NB_DURATION, repeat: Infinity, ease: 'linear' as const };
-const PRESS = sec(0.4);
+const PRESS_START = sec(PRESS_START_S);
+const PRESS = sec(HOLD_START_S);
 const DONE = sec(BLINK_START); // ring complete after exactly 5 s of holding
-const RELEASE = sec(5.7);
+const RELEASE = sec(BLINK_START + 0.3);
 const BLINK_END = sec(BLINK_END_S);
 const FADE = sec(BLINK_END_S + 0.4);
-//                 start press  full   release  blinks done  ring gone  end
-const NB_TIMES = [0, PRESS, DONE, RELEASE, BLINK_END, FADE, 1];
+//                 start  press starts  pressed  full   release  blinks done  ring gone  end
+const NB_TIMES = [0, PRESS_START, PRESS, DONE, RELEASE, BLINK_END, FADE, 1];
 
 /** LED keyframes: off until the ring completes, then slow, soft blinks. */
 const LED = (() => {
@@ -164,23 +167,33 @@ const LED = (() => {
 })();
 
 /** Seconds left in the 5 s hold, synced to the animation loop (null outside the hold). */
-function useHoldCountdown(): number | null {
+function useHoldCountdown(paused: boolean): number | null {
   const [left, setLeft] = useState<number | null>(5);
   useEffect(() => {
+    if (paused) return;
     const t0 = performance.now();
     const id = setInterval(() => {
       const e = ((performance.now() - t0) / 1000) % NB_DURATION;
-      setLeft(e < 5.4 ? Math.min(5, Math.ceil(5.4 - e)) : null);
+      setLeft(e < BLINK_START ? Math.min(5, Math.ceil(BLINK_START - e)) : null);
     }, 50);
     return () => clearInterval(id);
-  }, []);
+  }, [paused]);
   return left;
 }
+
+/** Waits for the screen's slide-in (0.42 s) so the loop's opening 0.5 s pause is actually seen. */
+const START_AFTER_MS = 450;
 
 export function NabiPressHold({ size }: { size: number }) {
   const ringR = 48.6; // ring outer edge sits on the box edge, so layout spacing is exact
   const ledT = { ...NB_LOOP, times: LED.times, ease: 'easeInOut' as const };
-  const left = useHoldCountdown();
+  const [paused, setPaused] = useState(true);
+  useEffect(() => {
+    const t = setTimeout(() => setPaused(false), START_AFTER_MS);
+    return () => clearTimeout(t);
+  }, []);
+  const run = <T,>(v: T): T | undefined => (paused ? undefined : v);
+  const left = useHoldCountdown(paused);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }} aria-hidden>
     <div style={{ position: 'relative', width: size, height: size }}>
@@ -196,7 +209,7 @@ export function NabiPressHold({ size }: { size: number }) {
           strokeWidth="2.4"
           strokeLinecap="round"
           initial={{ pathLength: 0, opacity: 0 }}
-          animate={{ pathLength: [0, 0, 1, 1, 1, 1, 0], opacity: [0, 1, 1, 1, 1, 0, 0] }}
+          animate={run({ pathLength: [0, 0, 0, 1, 1, 1, 1, 0], opacity: [0, 0, 1, 1, 1, 1, 0, 0] })}
           transition={{ ...NB_LOOP, times: NB_TIMES }}
         />
       </svg>
@@ -208,7 +221,8 @@ export function NabiPressHold({ size }: { size: number }) {
           width="100%"
           height="100%"
           style={{ overflow: 'visible', transformOrigin: '50% 50%' }}
-          animate={{ scale: [1, 0.93, 0.93, 1, 1, 1, 1] }}
+          initial={{ scale: 1 }}
+          animate={run({ scale: [1, 1, 0.93, 0.93, 1, 1, 1, 1] })}
           transition={{ ...NB_LOOP, times: NB_TIMES, ease: 'easeInOut' }}
         >
           <path d={NB.silhouette} {...stroke(LINE, 2)} fill="rgba(255,255,255,0.05)" />
@@ -219,9 +233,9 @@ export function NabiPressHold({ size }: { size: number }) {
           <path d={NB.recess} {...stroke(FINE, 1.2)} />
           {/* status LED — blinks once pairing mode starts */}
           <path d={NB.indicatorOuter} {...stroke(LINE, 1.2)} />
-          <m.path d={NB.indicatorOuter} fill={ACCENT} stroke="none" initial={{ opacity: 0 }} animate={{ opacity: LED.values }} transition={ledT} />
+          <m.path d={NB.indicatorOuter} fill={ACCENT} stroke="none" initial={{ opacity: 0 }} animate={run({ opacity: LED.values })} transition={ledT} />
           <path d={NB.indicatorInner} {...stroke(LINE, 1)} />
-          <m.ellipse cx="437" cy="398" rx="70" ry="90" fill="url(#nabi-glow)" initial={{ opacity: 0 }} animate={{ opacity: LED.values }} transition={ledT} />
+          <m.ellipse cx="437" cy="398" rx="70" ry="90" fill="url(#nabi-glow)" initial={{ opacity: 0 }} animate={run({ opacity: LED.values })} transition={ledT} />
           <defs>
             <radialGradient id="nabi-glow">
               <stop offset="0" stopColor={ACCENT} stopOpacity="0.6" />
@@ -238,7 +252,8 @@ export function NabiPressHold({ size }: { size: number }) {
             stroke="rgba(255,255,255,0.7)"
             strokeWidth="1.2"
             vectorEffect="non-scaling-stroke"
-            animate={{ opacity: [0, 1, 1, 0, 0, 0, 0], scale: [1.3, 1, 1, 1.2, 1.2, 1.3, 1.3] }}
+            initial={{ opacity: 0, scale: 1.45 }}
+            animate={run({ opacity: [0, 1, 1, 1, 0, 0, 0, 0], scale: [1.45, 1.3, 1, 1, 1.2, 1.2, 1.3, 1.3] })}
             style={{ transformOrigin: '455px 560px' }}
             transition={{ ...NB_LOOP, times: NB_TIMES, ease: 'easeOut' }}
           />

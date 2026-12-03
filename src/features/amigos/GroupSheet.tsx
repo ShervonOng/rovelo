@@ -185,7 +185,8 @@ export function GroupSheet({ groupId, open, onClose }: { groupId: string | null;
               return (
                 <Row
                   key={a.id}
-                  icon={<AmigoAvatar amigo={a} size={36} />}
+                  avatar
+              icon={<AmigoAvatar amigo={a} size={36} />}
                   label={a.name}
                   detail={from ? `Moves from ${from}` : 'No group yet'}
                   control={<Plus size={18} color={color.accent} />}
@@ -216,6 +217,7 @@ export function GroupSheet({ groupId, open, onClose }: { groupId: string | null;
         <div style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}>
           <RowGroup>
             <Row
+              avatar
               icon={<Avatar user={user} size={36} />}
               label="You"
               detail={admin ? 'Admin' : 'Member'}
@@ -224,7 +226,8 @@ export function GroupSheet({ groupId, open, onClose }: { groupId: string | null;
             {members.map((a) => (
               <Row
                 key={a.id}
-                icon={<AmigoAvatar amigo={a} size={36} />}
+                avatar
+              icon={<AmigoAvatar amigo={a} size={36} />}
                 label={a.name}
                 detail={isAdmin(g, a.id) ? 'Admin' : 'Member'}
                 onClick={admin ? () => (setMemberId(a.id), setStep('member')) : undefined}

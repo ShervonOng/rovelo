@@ -61,6 +61,17 @@ export function ProfileScreen() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.xl }}>
+        <RowGroup title="Account">
+          <Row icon={<UserRoundPen size={18} />} label="Edit profile" onClick={() => setEditOpen(true)} />
+          <Row
+            icon={<LogOut size={18} />}
+            label="Sign out"
+            onClick={() => {
+              signOut();
+              reset({ name: 'welcome' });
+            }}
+          />
+        </RowGroup>
         <RowGroup title="Amigo groups">
           {groups.map((g) => {
             const n = amigos.filter((a) => a.groupId === g.id).length;
@@ -75,17 +86,6 @@ export function ProfileScreen() {
             );
           })}
           <Row icon={<Plus size={18} />} label="New group" detail={groups.length ? undefined : 'Give friends a shared, unique buzz'} onClick={() => openGroup(null)} />
-        </RowGroup>
-        <RowGroup title="Account">
-          <Row icon={<UserRoundPen size={18} />} label="Edit profile" onClick={() => setEditOpen(true)} />
-          <Row
-            icon={<LogOut size={18} />}
-            label="Sign out"
-            onClick={() => {
-              signOut();
-              reset({ name: 'welcome' });
-            }}
-          />
         </RowGroup>
       </div>
       <ProfilePhotoSheet open={photoOpen} onClose={() => setPhotoOpen(false)} />

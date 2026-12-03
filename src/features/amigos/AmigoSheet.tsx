@@ -94,6 +94,7 @@ export function AmigoSheet({ device, open, onClose }: { device: Device; open: bo
           {sharing.map((a) => (
             <Row
               key={a.id}
+              avatar
               icon={<AmigoAvatar amigo={a} size={36} />}
               label={a.name}
               detail={[groupName(a.groupId), a.place, formatDistance(a.distanceM, units)].filter(Boolean).join(' · ')}

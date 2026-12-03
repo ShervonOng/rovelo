@@ -148,8 +148,11 @@ export function Row({
   onClick,
   control,
   danger,
+  avatar,
 }: {
   icon?: ReactNode;
+  /** The icon is a round avatar — drop the square tile behind it. */
+  avatar?: boolean;
   label: string;
   detail?: string;
   value?: string;
@@ -168,7 +171,8 @@ export function Row({
             display: 'grid',
             placeItems: 'center',
             flexShrink: 0,
-            background: 'rgba(255,255,255,0.12)',
+            // glyph icons sit on a soft tile; avatars (already round) sit bare
+            background: avatar ? 'transparent' : 'rgba(255,255,255,0.12)',
             color: danger ? color.danger : color.text,
           }}
         >
