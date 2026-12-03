@@ -310,3 +310,13 @@ the "Looking for Nabi's signal" italics  and bold doesnt quite work. It's hard t
 *Attached: "Nabi 2" product page at ~1 m, washed in terracotta.*
 
 Why does the color look abit off for the product pages for when i sign in with a existing acc
+
+---
+
+## 29 · Product colour back, ring behaviour — 3 Dec 2026, 15:15
+
+*Attached: Quicpin product page at < 1 m in the previous full terracotta colour.*
+
+no no, it's way too dark and serious for the product screen.
+
+Lets stick to the previous color, attached the image. When the product is nearer, then the ring becomes smaller and the white radial gradient from the product grows

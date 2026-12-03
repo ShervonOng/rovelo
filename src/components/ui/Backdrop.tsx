@@ -5,27 +5,18 @@ import { palette } from '@/design/tokens';
  * fields over the burgundy canvas. `warmth` (0–1) shifts the whole screen
  * toward terracotta; the tracking screen ties it to proximity.
  */
-export function Backdrop({ warmth = 0, intensity = 1, warmStyle = 'fill' }: { warmth?: number; intensity?: number; warmStyle?: 'fill' | 'glow' }) {
+export function Backdrop({ warmth = 0, intensity = 1 }: { warmth?: number; intensity?: number }) {
   return (
     <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: palette.burgundy }}>
-      {warmStyle === 'fill' ? (
-        // whole screen turns terracotta — for short celebratory moments (e.g. "paired")
-        <div style={{ position: 'absolute', inset: 0, background: palette.terracotta, opacity: warmth * 0.92, transition: 'opacity 900ms ease' }} />
-      ) : (
-        // a warm glow behind the upper half — the canvas stays burgundy, so glass tiles and white text keep their contrast
-        <div
-          style={{
-            position: 'absolute',
-            left: '-20%',
-            right: '-20%',
-            top: '-8%',
-            height: '72%',
-            background: `radial-gradient(closest-side, ${palette.terracotta} 0%, rgba(235,123,85,0.55) 45%, rgba(235,123,85,0) 100%)`,
-            opacity: Math.min(0.85, warmth),
-            transition: 'opacity 900ms ease',
-          }}
-        />
-      )}
+      <div
+        style={{
+          position: 'absolute',
+          inset: 0,
+          background: palette.terracotta,
+          opacity: warmth * 0.92,
+          transition: 'opacity 900ms ease',
+        }}
+      />
       <div
         style={{
           position: 'absolute',

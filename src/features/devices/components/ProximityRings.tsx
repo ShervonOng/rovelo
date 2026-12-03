@@ -3,7 +3,8 @@ import { motion as m } from 'motion/react';
 
 /**
  * The live-tracking ring ("Ring size changes depending on how close you are").
- * `closeness` 0 → small, faint ring; 1 → ring fills the stage.
+ * `closeness` 0 → wide ring, faint glow; 1 → the ring tightens around the
+ * product while a white radial glow from the product grows.
  * `searching` swaps to outward radar pulses for the pairing screen.
  */
 export function ProximityRings({
@@ -17,7 +18,11 @@ export function ProximityRings({
   searching?: boolean;
   children?: ReactNode;
 }) {
-  const core = size * (0.34 + closeness * 0.6);
+  // Nearer → the ring closes in on the product (but never touches it) …
+  const core = size * (0.94 - closeness * 0.48);
+  // … while a soft white glow spreads out from the product.
+  const glow = size * (0.32 + closeness * 0.78);
+  const glowOpacity = 0.25 + closeness * 0.6;
   return (
     <div style={{ position: 'relative', width: size, height: size, display: 'grid', placeItems: 'center' }}>
       {/* static guide rings — micro graphic */}
@@ -56,13 +61,23 @@ export function ProximityRings({
         <>
           <m.div
             aria-hidden
+            animate={{ width: glow, height: glow, opacity: glowOpacity }}
+            transition={{ type: 'spring', stiffness: 60, damping: 18 }}
+            style={{
+              position: 'absolute',
+              borderRadius: '50%',
+              background: 'radial-gradient(closest-side, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.32) 40%, rgba(255,255,255,0) 100%)',
+              pointerEvents: 'none',
+            }}
+          />
+          <m.div
+            aria-hidden
             animate={{ width: core, height: core }}
             transition={{ type: 'spring', stiffness: 80, damping: 18 }}
             style={{
               position: 'absolute',
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.06) 70%)',
-              boxShadow: 'inset 0 0 0 2px rgba(255,255,255,0.85), 0 0 60px rgba(255,255,255,0.18)',
+              boxShadow: 'inset 0 0 0 2px rgba(255,255,255,0.85), 0 0 40px rgba(255,255,255,0.14)',
             }}
           />
           <m.div

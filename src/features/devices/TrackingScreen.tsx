@@ -128,7 +128,6 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
   return (
     <Screen
       warmth={near * 0.9}
-      warmStyle="glow"
       footer={
         <m.button
           type="button"

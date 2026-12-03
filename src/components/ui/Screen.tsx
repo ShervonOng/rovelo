@@ -10,8 +10,6 @@ interface ScreenProps {
   footer?: ReactNode;
   scroll?: boolean;
   warmth?: number;
-  /** 'fill' tints the whole screen; 'glow' warms only behind the top half (keeps contrast). */
-  warmStyle?: 'fill' | 'glow';
   /** Leave room for the floating tab bar. */
   withTabBar?: boolean;
   center?: boolean;
@@ -22,7 +20,7 @@ interface ScreenProps {
  * active device, readable max-width on unfolded / wide screens, and an
  * optional pinned footer.
  */
-export function Screen({ children, footer, scroll = true, warmth = 0, warmStyle, withTabBar, center }: ScreenProps) {
+export function Screen({ children, footer, scroll = true, warmth = 0, withTabBar, center }: ScreenProps) {
   const vp = useAppViewport();
   const bottomPad = withTabBar ? TAB_BAR_HEIGHT + vp.insets.bottom + space.xl : footer ? space.md : vp.insets.bottom + space.xl;
   const column = {
@@ -35,7 +33,7 @@ export function Screen({ children, footer, scroll = true, warmth = 0, warmStyle,
 
   return (
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-      <Backdrop warmth={warmth} warmStyle={warmStyle} />
+      <Backdrop warmth={warmth} />
       <div
         className={scroll ? 'rv-scroll' : undefined}
         style={{
