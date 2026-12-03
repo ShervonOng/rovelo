@@ -23,7 +23,8 @@ export function SetupScreen({ route }: { route: RouteOf<'setup'> }) {
   const p = PRODUCTS[route.product];
   // Sized from both width and height so the art, steps and button fit without scrolling on 16:9 phones.
   const stage = Math.min(250, vp.width * 0.6, (vp.height - vp.insets.top - vp.insets.bottom) * 0.28);
-  const gap = vp.height < 720 ? space.xxl : space.huge;
+  // Doubled breathing room: 112 px (64 px on short screens) above and below the art.
+  const gap = (vp.height < 720 ? space.xxl : space.huge) * 2;
 
   return (
     <Screen footer={<Button onClick={() => push({ name: 'searching', product: route.product })}>Search for {p.name}</Button>}>

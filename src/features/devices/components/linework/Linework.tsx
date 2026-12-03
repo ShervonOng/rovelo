@@ -178,28 +178,8 @@ export function NabiPressHold({ size }: { size: number }) {
   const ledT = { ...NB_LOOP, times: LED.times };
   const left = useHoldCountdown();
   return (
-    <div style={{ position: 'relative', width: size, height: size }} aria-hidden>
-      {/* 5 → 1 countdown, inside the ring under Nabi */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 0,
-          right: 0,
-          bottom: '7%',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'baseline',
-          gap: 2,
-          fontFamily: "'Fraunces Variable', Georgia, serif",
-          fontStyle: 'italic',
-          color: '#FFF8F2',
-          opacity: left === null ? 0 : 1,
-          transition: 'opacity 250ms ease',
-        }}
-      >
-        <span style={{ fontSize: Math.round(size * 0.1), lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{left ?? 5}</span>
-        <span style={{ fontSize: Math.round(size * 0.055), opacity: 0.7 }}>s</span>
-      </div>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }} aria-hidden>
+    <div style={{ position: 'relative', width: size, height: size }}>
       {/* 5-second hold ring */}
       <svg width={size} height={size} viewBox="0 0 100 100" style={{ position: 'absolute', inset: 0, transform: 'rotate(-90deg)' }}>
         <circle cx="50" cy="50" r={ringR} fill="none" stroke="rgba(255,255,255,0.14)" strokeWidth="1.2" strokeDasharray="1 3" />
@@ -259,6 +239,24 @@ export function NabiPressHold({ size }: { size: number }) {
             transition={{ ...NB_LOOP, times: NB_TIMES, ease: 'easeOut' }}
           />
         </m.svg>
+      </div>
+    </div>
+      {/* 5 → 1 countdown, below the ring */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'baseline',
+          gap: 2,
+          height: Math.round(size * 0.12),
+          fontFamily: "'Fraunces Variable', Georgia, serif",
+          fontStyle: 'italic',
+          color: '#FFF8F2',
+          opacity: left === null ? 0 : 1,
+          transition: 'opacity 250ms ease',
+        }}
+      >
+        <span style={{ fontSize: Math.round(size * 0.11), lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{left ?? 5}</span>
+        <span style={{ fontSize: Math.round(size * 0.06), opacity: 0.7 }}>s</span>
       </div>
     </div>
   );
