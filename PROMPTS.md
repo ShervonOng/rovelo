@@ -302,3 +302,11 @@ The set up nabi page, for the animation looks better now. But the fingertip disa
 ## 27 · Signal text legibility — 3 Dec 2026, 15:05
 
 the "Looking for Nabi's signal" italics  and bold doesnt quite work. It's hard to read
+
+---
+
+## 28 · Product page colour — 3 Dec 2026, 15:11
+
+*Attached: "Nabi 2" product page at ~1 m, washed in terracotta.*
+
+Why does the color look abit off for the product pages for when i sign in with a existing acc

@@ -229,12 +229,16 @@ export const useApp = create<AppState>()(
     {
       name: 'rovelo.v1',
       storage: safeStorage,
-      version: 2,
+      version: 3,
       // v1 stored three flat Nabi gestures; v2 stores them per category.
+      // v3: trackers paired before rough locations existed get one.
       migrate: (persisted, version) => {
         const s = persisted as Partial<AppState>;
         if (version < 2 && s.devices) {
           s.devices = s.devices.map((d) => (d.product === 'nabi' ? { ...d, gestures: defaultGestures() } : d));
+        }
+        if (version < 3 && s.devices) {
+          s.devices = s.devices.map((d) => (d.place ? d : { ...d, place: randomPlace() }));
         }
         return s as AppState;
       },
