@@ -13,6 +13,7 @@ import { services } from '@/services';
 import { haptic } from '@/lib/haptics';
 import { PRODUCTS } from './catalog';
 import { ProductArt } from './components/ProductArt';
+import { NabiPairingLed } from './components/NabiPairingLed';
 import { ProximityRings } from './components/ProximityRings';
 
 /** "Searching for …" — loading animation with pairing feedback. */
@@ -50,9 +51,14 @@ export function SearchingScreen({ route }: { route: RouteOf<'searching'> }) {
       <TopBar title={`Pairing ${p.name}`} />
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
         <ProximityRings size={stage} searching>
-          <m.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>
-            <ProductArt kind={route.product} size={stage * 0.34} />
-          </m.div>
+          {route.product === 'nabi' ? (
+            // Nabi holds still; its LED slowly pulses like in pairing mode
+            <NabiPairingLed size={stage * 0.34} />
+          ) : (
+            <m.div animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 1.6, repeat: Infinity }}>
+              <ProductArt kind={route.product} size={stage * 0.34} />
+            </m.div>
+          )}
         </ProximityRings>
         <div style={{ textAlign: 'center' }}>
           <Text variant="title" align="center">
