@@ -34,6 +34,7 @@ interface AppState {
   setGestures: (id: string, g: GestureMap) => void;
   sendInvite: (deviceId: string, email: string) => void;
   cancelInvite: (deviceId: string, inviteId: string) => void;
+  addAmigoToDevice: (deviceId: string, amigoId: string) => void;
 
   // software update (simulated)
   appVersion: string;
@@ -146,6 +147,12 @@ export const useApp = create<AppState>()(
       cancelInvite: (deviceId, inviteId) =>
         set((s) => ({
           devices: s.devices.map((d) => (d.id === deviceId ? { ...d, invites: (d.invites ?? []).filter((i) => i.id !== inviteId) } : d)),
+        })),
+      addAmigoToDevice: (deviceId, amigoId) =>
+        set((s) => ({
+          devices: s.devices.map((d) =>
+            d.id === deviceId && !(d.amigoIds ?? []).includes(amigoId) ? { ...d, amigoIds: [...(d.amigoIds ?? []), amigoId] } : d,
+          ),
         })),
       removeDevice: (id) => set((s) => ({ devices: s.devices.filter((d) => d.id !== id) })),
 

@@ -15,8 +15,11 @@ export function TextField({
   trailing,
   error,
   revealable,
+  hideLabel,
 }: {
   label: string;
+  /** Keep the label for screen readers only (when a section heading already says it). */
+  hideLabel?: boolean;
   value: string;
   onChange: (v: string) => void;
   type?: string;
@@ -33,7 +36,7 @@ export function TextField({
   const eye = revealable && type === 'password';
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: space.xs }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+      <div style={hideLabel ? { position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' } : { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
         <label htmlFor={id}>
           <Text variant="caption" as="span" color={color.textSecondary}>
             {label}

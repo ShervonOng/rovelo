@@ -148,6 +148,18 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
   const vp = useAppViewport();
   const sendInvite = useApp((s) => s.sendInvite);
   const cancelInvite = useApp((s) => s.cancelInvite);
+  const addAmigo = useApp((s) => s.addAmigoToDevice);
+  const amigos = useApp((s) => s.amigos);
+
+  // Mockup only: tapping the QR code simulates a friend scanning it, so the
+  // "already shared" flow can be previewed. A real build connects when the
+  // friend's app opens the invite link.
+  const simulateScan = () => {
+    const next = amigos.find((a) => !(device.amigoIds ?? []).includes(a.id));
+    if (!next) return toast('Everyone in your contacts is already connected');
+    addAmigo(device.id, next.id);
+    toast(`${next.name} scanned your code — now sharing ${device.name}`);
+  };
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
   const link = `rovelo://amigo/invite/${device.code}?from=${encodeURIComponent(inviterName)}`;
@@ -180,9 +192,14 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
             boxShadow: `inset 0 0 0 1px ${color.hairline}`,
           }}
         >
-          <div style={{ borderRadius: radius.sm, overflow: 'hidden', flexShrink: 0, lineHeight: 0 }}>
+          <button
+            type="button"
+            onClick={simulateScan}
+            aria-label={`QR code to connect with ${device.name}. Tap to simulate a friend scanning it`}
+            style={{ borderRadius: radius.sm, overflow: 'hidden', flexShrink: 0, lineHeight: 0 }}
+          >
             <QrCode value={link} size={qrSize} label={`QR code to connect with ${device.name}`} />
-          </div>
+          </button>
           <div style={{ display: 'flex', flexDirection: 'column', gap: space.sm, minWidth: 0 }}>
             <Text variant="caption" color={color.textSecondary}>
               Ask a friend to scan this with their phone camera.
@@ -213,11 +230,12 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
         </Text>
         <TextField
           label="Friend’s email"
+          hideLabel
           type="email"
           autoComplete="email"
           value={email}
           onChange={(v) => (setEmail(v), setError(undefined))}
-          placeholder="friend@example.com"
+          placeholder="Friend’s email"
           error={error}
         />
         <Button onClick={send}>Send request</Button>
