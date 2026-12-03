@@ -1,0 +1,192 @@
+# Rovelo — design prompts
+
+Every prompt given while designing and building the Rovelo phone mockup, in order and word for word (typos included). Attachments are noted in *italics*. Times are Singapore time (UTC+8).
+
+---
+
+## 1 · Initial brief — 2 Dec 2026, 10:39
+
+Help me to build a aesthetically beautiful lifestyle, editorial tracking app called Rovelo. This phone app should be able to dynamically adjust to the different aspect ratios for Android and Ios applications.
+Refer to the knowledge base in miro below on what the app is envisioned to do and be. The current flow and app layout is only a rough reference and you could refine based on Hick's, Fitt's and Miller's Law of heuristics. Adjust the spacing and proportions on what is user friendly and easy to read.
+
+The color palette is also included.
+https://miro.com/app/board/uXjVEIEeX8s=/?share_link_id=492288355582
+
+The files will be currently be stored in Github. Please ensure the codebase remains scalable for future feature integrations.
+
+---
+
+## 2 · Connectors — 2 Dec 2026, 11:10
+
+Try again i have Miro and Github connected now
+
+---
+
+## 3 · New repo, mockup only — 2 Dec 2026, 11:16
+
+Recreate what you think purely from what you say in the first prompt and the miro board. Create a new Repo in Github and not from the existing Rovello. Create another one called Rovelo 2.
+
+Also i don't need a proper website i just want the interactive application phone mock up.
+
+---
+
+## 4 · Scroll bar, password, tracker name — 2 Dec 2026, 13:15
+
+*Attached: screenshot of the Welcome screen showing a horizontal scroll bar.*
+
+1. Why is there a scroll bar in the interface? Remove the need for it.
+2. Under the Email, create another bar to allow users to key in their Password
+3. When I change the name for the tracker either for Quicpin or Nabi, it should appear under the Device ID (currently Nabi/quicpin). If the product is Nabi, then "Nabi" should be beside the back button.
+
+---
+
+## 5 · Linework, gestures, software update — 2 Dec 2026, 13:52
+
+*Attached: `Quicpin_Linework_Nabi_BG_white.svg`, `Quicpin_Linework_Quicpin_BG_White.svg`.*
+
+1. In the password box, instead of the word hide, on the far right in the box create a eye icon that shows the hide and unhide with closed and open eyes.
+2. In Settings Tab page, create "Software update" under Privacy button.
+3. In Settings Tab page, Instead of "Peace of mind, anywhere you go" have it as "Up to date" or "Update available"
+4. I've added the Linework SVG files for the Setting up pages for Quicpin and Nabi, please replace you artwork for the setting up pages.
+
+* For Quicpin, instead of tapping the screen, it is a repeating animation that shows the removal of the tab. (remove the wording "Try it- tap to pull the tab")
+* For Nabi, instead of tapping and holding the screen, it is a repeating animation that shows the press hold of the product. You can do the same animation of the product becoming slightly smaller and a loading ring that shows the holding of 5 secs. (remove the wording "Try it- press and hold the charm")
+
+5. In Nabi's product page, in the boxes, there needs to be an adjustment.
+
+* Row 1 Left box: Get directions
+* Row 1 Right box: Share location
+* Row 2 Left box: Play sound
+* Row 2 Right box: Find my amigo
+* Row 3 Left box: Gestures
+
+6. In Gestures tap pull out. The wording should be "Do more with a touch of Nabi"
+
+* Instead of "Tap , Double tap and press & hold" It should show these 2 categories, with relevant icons as you have done.  "Entertainment- Video and music" "Productivity- Slides and work"
+* Upon entering each of the category, it will show like you have "Tap, Double tap, Press & hold, Swipe up, Swipe Down"
+* Then for the relevant gestures you can show reccomend some function options as what you've done. Only one option can be selected.
+
+---
+
+## 6 · Product renders, auth layout, copy — 2 Dec 2026, 14:26
+
+*Attached: `Nabi_nologo.png` (Nabi render), `Quicpin_Render.7.png` (Quicpin render).*
+
+1. Find the attached image for Nabi and Quicpin. Use this image for product images in Pages: Splash Screen, My Devices, Add Device, Searching for product, main Quicpin and Nabi pages"
+2. In Splash Screen, "Create Account" Button should be directly under the password. Following after it's the "or" section and then the "Continue with Google" Button
+3. In Settings Page, the fine print below lets remove "Update available" . But keep what you have in the button.
+4. In add device,
+
+* Quicpin section the fine writing should be "Disposable trackers for bottles, passports, helmets and small items.
+* Nabi Section the fine writing should be "A charm for keys and bags- with sound, gestures and find your friend features"
+
+5. In Set up Quicpin page, Use the vectors "Unactivated and unactivated" Keep the animation style but refine on the unactivated state where half the tab is inside the tracker.
+6. In set up Quicpin page, move the steps down a little so it does not intefere with the animation.
+
+---
+
+## 7 · Shadow, widows, Quicpin loop — 2 Dec 2026, 15:10
+
+*Attached: Welcome screen crop with the shadow under the Quicpin circled.*
+
+1. There's currently a weird ground shadow going on in the splash page.
+2. Registration page, avoid widow words.
+3. In Add Device page, remove the small square around the product.
+4. In Set up Quicpin page, refine animation. After pulling out the tab it should fade away and stay that way for a least 1 second. Then when the tab reappears it should not be seen slotting back in. Also remove the hidden dotted line. Just simulate the parts that are seen.
+5. In set up Quicpin page, the animation as a whole shole be better centered. At the moment it feels lopsided.
+
+---
+
+## 8 · Setup placement, search copy, Nabi LED — 2 Dec 2026, 17:56
+
+1. In set up Quicpin. The animation looks better now. But it's too high up in the page. Lower it vertically so that it is more space between the animation and the "Set up Quicpin"
+2. For Quicpin Searching... page
+
+"Listening for the chime from Quicpin" Is incorrect. It's "looking for Quicpin's signal"
+
+3. For Set up Nabi page, the animation is too high as well. The Nabi illustration is also too big for the loading circle. After the ring fully loads up, the led light on Nabi should continuously blink for a few times. And then the animation resets.
+
+---
+
+## 9 · Equal spacing, countdown — 3 Dec 2026, 10:04
+
+*Attached: Set up Nabi screenshot with arrows marking the gap above and below the animation.*
+
+1. Can we make sure that the space between the Icon and the instruction is of the same pixel height. Do this the same for Quicpin Set up page for visual balance.
+2. In the set up Nabi Page, Do a sec timer count down from 5 sec.
+
+---
+
+## 10 · Double spacing, timer outside ring — 3 Dec 2026, 10:09
+
+double the space for the amendment you just made. Also the timer number should be outside the loading circle.
+
+---
+
+## 11 · Slow blink — 3 Dec 2026, 10:13
+
+hange the light animation behaviour of nabi when pairing to slow blinking
+
+---
+
+## 12 · Paired screen hold — 3 Dec 2026, 10:18
+
+For the succesful paired page can you hold that page for another .5sec?
+
+---
+
+## 13 · Nabi searching LED — 3 Dec 2026, 10:20
+
+For Nabi searching page. Instead of the nabi product pulsing in and out. Change it to a static image and have the same led behaviour slow pulsing.
+
+---
+
+## 14 · Profile — 3 Dec 2026, 10:37
+
+Remove the "Share my location" section in the profile Navigation tab page.
+
+---
+
+## 15 · Settings copy — 3 Dec 2026, 10:40
+
+Change the word Haptics to Buzzing in the settings page
+
+---
+
+## 16 · Nabi searching copy — 3 Dec 2026, 10:44
+
+The animation for nabi's searching page. Change the write up to
+"Looking for Nabi's Signal
+
+---
+
+## 17 · Find my Amigo flows — 3 Dec 2026, 11:03
+
+In Find my Amigo, pull up tab,
+
+ There are 2 user flows.
+
+1. When Nabi is not yet shared with a Amigo.
+
+* Remove the sharing now and not sharing sections
+* Have a section that shares a QR code to friends
+* Have another section that allows users to manually key in friend's emails and send a request to them.
+
+
+2. When Nabi is already shared with someone.
+
+* Show what you have "Sharing now"
+* Remove not sharing section.
+* Also a section that shows pending request
+
+---
+
+## 18 · Amigo follow-up — 3 Dec 2026, 11:11
+
+For
+
+1. Nabi not yet shared:
+
+* The "friend's email" should not go past the "or invite by email"
+
+2. I can't see the 2nd situation where if Nabi is already shared. Is there a way to temporarily see this?
