@@ -226,3 +226,16 @@ Kallang Ave, Singapore
 This message is not edittable by other users, only the one who created it.
 
 * Once the message has been set. a new pop up - There is a toggle for Notify when found. - And another toggle for when to recieve email updates. And the summary of the phone number entered and note entered previously. - At the end of it there should be a activate button.
+
+---
+
+## 21 · Edit profile badge, locations, Lost highlight, status pill — 3 Dec 2026, 14:06
+
+*Attached: two crops of the "Lost mode on" box — highlighted (correct) and darkened (after tapping).*
+
+1. In edit profile pull up tab. When there is a button for add photo, there shouldnt be a camera beside my profile photo. it defeats the purpose of the button. But leave the little camera icon in the main profile page.
+2. For the Rough location randomize it for now but follow the same format. i dont need the icon beside the location. but increase the box height a little so that the distance between "Device ID 5002
+Nabi 2
+Kallang Ave, Singapore"  and Distance word is abit further apart.
+3. Right now the lost mode will become darkened when activated. It should remain highlighted when lost mode is on.
+4. In lost mode the small top right graphic beside device id should either say connected or out of range
