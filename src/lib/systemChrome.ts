@@ -22,6 +22,8 @@ export function setSystemChromeColor(hex: string) {
   if (!enabled || hex === last) return;
   last = hex;
   document.documentElement.style.backgroundColor = hex;
+  // the full-screen app layers read this, so the fixed layer Safari samples carries the same colour
+  document.documentElement.style.setProperty('--rv-edge', hex);
   document.body.style.backgroundColor = hex;
   let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (!meta) {

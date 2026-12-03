@@ -11,21 +11,14 @@ import { palette } from '@/design/tokens';
 const EDGE_FADE = 'linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%, transparent 100%)';
 
 export function Backdrop({ warmth = 0, intensity = 1 }: { warmth?: number; intensity?: number }) {
-  // Flat colour at the screen's edges = burgundy with the warm layer on top.
+  // Screen colour: burgundy warmed toward terracotta. Also the flat colour at the edges.
   const edge = mixHex(palette.burgundy, palette.terracotta, warmth * 0.92);
   useEffect(() => setSystemChromeColor(edge), [edge]);
 
   return (
-    <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: palette.burgundy }}>
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: palette.terracotta,
-          opacity: warmth * 0.92,
-          transition: 'opacity 900ms ease',
-        }}
-      />
+    // The warm tint is painted as the layer's own background-colour (identical look to burgundy + a
+    // terracotta overlay), because phone browsers colour their bars from background-colours, not overlays.
+    <div aria-hidden style={{ position: 'absolute', inset: 0, overflow: 'hidden', backgroundColor: edge, transition: 'background-color 900ms ease' }}>
       {/* moving glows + grain, faded at the edges */}
       <div style={{ position: 'absolute', inset: 0, maskImage: EDGE_FADE, WebkitMaskImage: EDGE_FADE }}>
       <div

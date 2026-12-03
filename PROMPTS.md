@@ -330,3 +330,11 @@ Lets stick to the previous color, attached the image. When the product is nearer
 I just tried opening this interface on my own phone iphone. I know it's meant not to have websites below and what nots as this is just a trial preview.
 
 But on all the pages, there is a very weird gradient cut off at the top and bottom. Is there a way to fix it?
+
+---
+
+## 31 · Bar colour on product pages — 3 Dec 2026, 15:32
+
+*Attached: Quicpin and Nabi product pages on iPhone Safari — apricot screen, burgundy status bar and toolbar.*
+
+For Quicpin And Nabi Product pages, the border colors on top and bottom are also not matching to the apricot colors of the product pages

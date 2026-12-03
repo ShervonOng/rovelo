@@ -34,7 +34,7 @@ export function AppRoot() {
 
   return (
     <OverlayContext.Provider value={overlay}>
-      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#3A0E0D', color: '#fff' }}>
+      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', backgroundColor: 'var(--rv-edge, #3A0E0D)', transition: 'background-color 900ms ease', color: '#fff' }}>
         <AnimatePresence initial={false} custom={direction}>
           {booted ? (
             <m.div

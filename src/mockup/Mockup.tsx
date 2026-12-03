@@ -107,7 +107,7 @@ export function Mockup() {
     enableSystemChromeSync();
     const vp = computeViewport(win.w, win.h, /android/i.test(navigator.userAgent) ? 'android' : 'ios', readEnvInsets());
     return (
-      <div style={{ position: 'fixed', inset: 0 }}>
+      <div style={{ position: 'fixed', inset: 0, backgroundColor: 'var(--rv-edge, #3A0E0D)', transition: 'background-color 900ms ease' }}>
         <ViewportProvider value={vp}>
           <AppRoot />
         </ViewportProvider>
