@@ -55,10 +55,6 @@ interface AppState {
   dismissedAlerts: string[];
   dismissAlert: (deviceId: string) => void;
 
-  // software update (simulated)
-  appVersion: string;
-  availableVersion: string | null;
-  installUpdate: () => void;
   resetDemo: () => void;
   removeDevice: (id: string) => void;
 
@@ -233,10 +229,7 @@ export const useApp = create<AppState>()(
 
       dismissedAlerts: [],
       dismissAlert: (deviceId) => set((s) => ({ dismissedAlerts: [...new Set([...s.dismissedAlerts, deviceId])] })),
-      appVersion: '0.1.0',
-      availableVersion: '0.2.0',
-      installUpdate: () => set((s) => ({ appVersion: s.availableVersion ?? s.appVersion, availableVersion: null })),
-      resetDemo: () => set({ user: null, devices: [], amigos: SAMPLE_AMIGOS, groups: [], appVersion: '0.1.0', availableVersion: '0.2.0' }),
+      resetDemo: () => set({ user: null, devices: [], amigos: SAMPLE_AMIGOS, groups: [] }),
 
       toggleAmigoSharing: (id) =>
         set((s) => ({ amigos: s.amigos.map((a) => (a.id === id ? { ...a, sharing: !a.sharing } : a)) })),
@@ -246,7 +239,7 @@ export const useApp = create<AppState>()(
     {
       name: 'rovelo.v1',
       storage: safeStorage,
-      version: 4,
+      version: 5,
       // v1 stored three flat Nabi gestures; v2 stores them per category.
       // v3: trackers paired before rough locations existed get one.
       migrate: (persisted, version) => {
@@ -260,6 +253,12 @@ export const useApp = create<AppState>()(
         if (version < 4 && s.devices) {
           // v4: the sample Camera bag had its alert off while still showing a reminder
           s.devices = s.devices.map((d) => (d.id === 'd-7731' ? { ...d, leftBehindAlert: true } : d));
+        }
+        if (version < 5) {
+          // v5: the app version now comes from the build, not the store
+          const old = s as Record<string, unknown>;
+          delete old.appVersion;
+          delete old.availableVersion;
         }
         return s as AppState;
       },

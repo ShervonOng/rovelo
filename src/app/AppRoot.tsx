@@ -7,6 +7,11 @@ import { ToastHost } from '@/components/ui/Toast';
 import { useApp } from '@/store/appStore';
 import { useNav } from './navigation/navigator';
 import { renderRoute } from './navigation/screens';
+import { installedVersion, setDemoInstalledVersion } from './release';
+import { services } from '@/services';
+import type { VersionPolicy } from '@/services/appConfig/AppConfigService';
+import { isBelow } from '@/lib/version';
+import { UpdateGate } from '@/features/update/UpdateGate';
 
 const slide = {
   enter: (dir: string) => ({ x: dir === 'forward' ? '100%' : dir === 'back' ? '-28%' : 0, opacity: dir === 'fade' ? 0 : 1 }),
@@ -17,20 +22,44 @@ const slide = {
 /** The app itself — everything inside the phone screen. */
 export function AppRoot() {
   const [booted, setBooted] = useState(false);
+  /** Set when the installed version is below the server's minimum — blocks the app. */
+  const [blocked, setBlocked] = useState<{ installed: string; policy: VersionPolicy } | null>(null);
+  const [launch, setLaunch] = useState(0);
   const [overlay, setOverlay] = useState<HTMLDivElement | null>(null);
   const stack = useNav((s) => s.stack);
   const direction = useNav((s) => s.direction);
   const reset = useNav((s) => s.reset);
   const route = stack[stack.length - 1]!;
 
-  // Splash → returning user goes straight home, first-timers see Welcome.
+  // Splash + version check → blocked (update required), or
+  // returning user straight home, first-timers to Welcome.
   useEffect(() => {
-    const t = setTimeout(() => {
+    let cancelled = false;
+    setBooted(false);
+    const splash = new Promise((r) => setTimeout(r, 1400));
+    const check = services.appConfig.getVersionPolicy().catch(() => null); // offline → don't lock people out
+    Promise.all([splash, check]).then(([, policy]) => {
+      if (cancelled) return;
+      const installed = installedVersion();
+      if (policy && isBelow(installed, policy.minimumVersion)) {
+        setBlocked({ installed, policy });
+        return;
+      }
+      setBlocked(null);
       reset(useApp.getState().user ? { name: 'tabs' } : { name: 'welcome' });
       setBooted(true);
-    }, 1400);
-    return () => clearTimeout(t);
-  }, [reset]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [reset, launch]);
+
+  // "Open" from the store: the new build is installed → launch again.
+  const relaunch = () => {
+    setDemoInstalledVersion(null);
+    setBlocked(null);
+    setLaunch((n) => n + 1);
+  };
 
   return (
     <OverlayContext.Provider value={overlay}>
@@ -48,6 +77,10 @@ export function AppRoot() {
               style={{ position: 'absolute', inset: 0, boxShadow: direction !== 'fade' ? '-20px 0 40px rgba(0,0,0,0.25)' : undefined }}
             >
               {renderRoute(route)}
+            </m.div>
+          ) : blocked ? (
+            <m.div key="update" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }} style={{ position: 'absolute', inset: 0 }}>
+              <UpdateGate installed={blocked.installed} policy={blocked.policy} onUpdated={relaunch} />
             </m.div>
           ) : (
             <m.div key="splash" exit={{ opacity: 0 }} transition={{ duration: 0.5 }} style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center' }}>

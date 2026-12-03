@@ -52,3 +52,14 @@ The prototype is plain React, so it moves over to **Expo / React Native** with l
 | `MockTrackerService` | BLE / UWB service implementing `TrackerService` |
 | `lib/haptics.ts` | `expo-haptics` |
 | `safeStorage` | AsyncStorage / MMKV |
+
+## Launch version check (forced update)
+
+At launch `AppRoot` waits for the splash and `services.appConfig.getVersionPolicy()` together. If the
+installed version (`src/app/release.ts`) is below `minimumVersion`, the app renders `UpdateGate`
+instead of any route: a blocking card that links to the App Store / Google Play (by OS). In the
+mockup the store page is simulated; "Open" relaunches at the new version. If the check fails
+(offline) the app opens normally rather than locking people out.
+
+- Swap `MockAppConfigService` for a real endpoint (e.g. remote config) — the gate doesn't change.
+- Demo: the mockup's **Outdated app** button, or `?outdated` in the URL on a real phone.

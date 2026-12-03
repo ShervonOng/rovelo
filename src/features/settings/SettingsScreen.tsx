@@ -2,6 +2,7 @@ import { Bell, BellRing, CircleHelp, RefreshCw, Ruler, ShieldCheck } from 'lucid
 import { useNav } from '@/app/navigation/navigator';
 import { needsUpdate } from '@/features/devices/catalog';
 import { plural } from '@/lib/format';
+import { installedVersion } from '@/app/release';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Row, RowGroup, Toggle } from '@/components/ui/Form';
@@ -57,7 +58,6 @@ export function SettingsScreen() {
   const vp = useAppViewport();
   const settings = useApp((s) => s.settings);
   const set = useApp((s) => s.updateSettings);
-  const appVersion = useApp((s) => s.appVersion);
   const devices = useApp((s) => s.devices);
   const push = useNav((s) => s.push);
   const updates = devices.filter(needsUpdate).length;
@@ -92,7 +92,7 @@ export function SettingsScreen() {
           />
         </RowGroup>
         <Text variant="caption" color={color.textMuted} align="center">
-          Rovelo {appVersion}
+          Rovelo {installedVersion()}
         </Text>
       </div>
     </Screen>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { CloudDownload, RotateCcw } from 'lucide-react';
 import { AppRoot } from '@/app/AppRoot';
 import { ViewportProvider, computeViewport } from '@/design/viewport';
 import { useApp } from '@/store/appStore';
@@ -7,6 +7,7 @@ import { useNav } from '@/app/navigation/navigator';
 import { DEVICES, type DevicePreset } from './devices';
 import { SystemChrome } from './SystemChrome';
 import { enableSystemChromeSync } from '@/lib/systemChrome';
+import { DEMO_OUTDATED_VERSION, setDemoInstalledVersion } from '@/app/release';
 
 const BEZEL = 12;
 
@@ -123,6 +124,14 @@ export function Mockup() {
     useApp.persist.clearStorage();
     useApp.getState().resetDemo();
     useNav.setState({ stack: [{ name: 'welcome' }], tab: 'home', direction: 'fade' });
+    setDemoInstalledVersion(null);
+    setRestartKey((k) => k + 1);
+  };
+
+  // Relaunch as if an old, no-longer-supported build were installed.
+  const launchOutdated = () => {
+    setDemoInstalledVersion(DEMO_OUTDATED_VERSION);
+    useNav.setState({ stack: [{ name: 'welcome' }], tab: 'home', direction: 'fade' });
     setRestartKey((k) => k + 1);
   };
 
@@ -165,6 +174,14 @@ export function Mockup() {
             );
           })}
         </div>
+        <button
+          onClick={launchOutdated}
+          title="Relaunch with an out-of-date app version"
+          aria-label="Simulate outdated app"
+          style={{ height: 40, padding: '0 14px', borderRadius: 20, display: 'flex', alignItems: 'center', gap: 6, color: '#6C2D24', background: 'rgba(58,14,13,0.08)', flexShrink: 0, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}
+        >
+          <CloudDownload size={16} /> Outdated app
+        </button>
         <button
           onClick={restart}
           title="Restart the demo as a first-time user"

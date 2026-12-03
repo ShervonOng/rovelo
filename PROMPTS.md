@@ -382,3 +382,9 @@ Update this behaviour for all future new devices added. Not just to the current 
 ## 38 · Profile section order — 3 Dec 2026, 17:32
 
 In Profile page, swap account and amigo group sections
+
+---
+
+## 39 · Forced update at launch — 3 Dec 2026, 17:58
+
+Is there a way to simulate an initial app versioning check at the start? Where if the app is not updated then there will be a pop up that redirects the user to their app store. User will not be able to access app if the app is not updated.
