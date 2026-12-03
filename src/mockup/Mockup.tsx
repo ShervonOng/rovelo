@@ -6,6 +6,7 @@ import { useApp } from '@/store/appStore';
 import { useNav } from '@/app/navigation/navigator';
 import { DEVICES, type DevicePreset } from './devices';
 import { SystemChrome } from './SystemChrome';
+import { enableSystemChromeSync } from '@/lib/systemChrome';
 
 const BEZEL = 12;
 
@@ -103,6 +104,7 @@ export function Mockup() {
   // Real phone: no frame, just the app.
   const isPhone = win.w < 520 && matchMedia('(pointer: coarse)').matches;
   if (isPhone) {
+    enableSystemChromeSync();
     const vp = computeViewport(win.w, win.h, /android/i.test(navigator.userAgent) ? 'android' : 'ios', readEnvInsets());
     return (
       <div style={{ position: 'fixed', inset: 0 }}>

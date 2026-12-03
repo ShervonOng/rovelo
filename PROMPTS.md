@@ -320,3 +320,13 @@ Why does the color look abit off for the product pages for when i sign in with a
 no no, it's way too dark and serious for the product screen.
 
 Lets stick to the previous color, attached the image. When the product is nearer, then the ring becomes smaller and the white radial gradient from the product grows
+
+---
+
+## 30 · Gradient cut-off on a real iPhone — 3 Dec 2026, 15:28
+
+*Attached: three iPhone Safari screenshots (rovelo-2.vercel.app) — Welcome, Profile, Home — with a hard edge where the app's gradient meets Safari's top and bottom bars.*
+
+I just tried opening this interface on my own phone iphone. I know it's meant not to have websites below and what nots as this is just a trial preview.
+
+But on all the pages, there is a very weird gradient cut off at the top and bottom. Is there a way to fix it?
