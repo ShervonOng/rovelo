@@ -128,30 +128,34 @@ const NB = {
 };
 
 /**
- * Loop (8.6 s): finger presses → Nabi dips slightly → the ring fills over
- * exactly 5 s → release → the status LED blinks 4 times → ring fades → reset.
+ * Loop (10.2 s): finger presses → Nabi dips slightly → the ring fills over
+ * exactly 5 s → release → the status LED slowly blinks 3 times (pairing
+ * mode) → ring fades → reset.
  */
-const NB_DURATION = 8.6;
+const BLINKS = 3;
+const BLINK_PERIOD = 1.4; // slow: 1.4 s per blink
+const BLINK_FADE = 0.45; // soft fade in / out rather than a hard switch
+const BLINK_START = 5.4;
+const BLINK_END_S = BLINK_START + BLINKS * BLINK_PERIOD; // 9.6 s
+const NB_DURATION = BLINK_END_S + 0.6;
 const sec = (t: number) => t / NB_DURATION;
 const NB_LOOP = { duration: NB_DURATION, repeat: Infinity, ease: 'linear' as const };
 const PRESS = sec(0.4);
-const DONE = sec(0.4 + 5); // ring complete after exactly 5 s of holding
+const DONE = sec(BLINK_START); // ring complete after exactly 5 s of holding
 const RELEASE = sec(5.7);
-const BLINKS = 4;
-const BLINK_ON = 0.25;
-const BLINK_PERIOD = 0.5;
-const BLINK_END = sec(5.4 + BLINKS * BLINK_PERIOD); // 7.4 s
-const FADE = sec(7.8);
+const BLINK_END = sec(BLINK_END_S);
+const FADE = sec(BLINK_END_S + 0.4);
 //                 start press  full   release  blinks done  ring gone  end
 const NB_TIMES = [0, PRESS, DONE, RELEASE, BLINK_END, FADE, 1];
 
-/** LED keyframes: off until the ring completes, then crisp on/off blinks. */
+/** LED keyframes: off until the ring completes, then slow, soft blinks. */
 const LED = (() => {
   const times = [0, DONE];
   const values = [0, 0];
+  const hold = BLINK_PERIOD / 2 - BLINK_FADE;
   for (let i = 0; i < BLINKS; i++) {
-    const t = 5.4 + i * BLINK_PERIOD;
-    times.push(sec(t + 0.03), sec(t + BLINK_ON), sec(t + BLINK_ON + 0.03), sec(t + BLINK_PERIOD));
+    const t = BLINK_START + i * BLINK_PERIOD;
+    times.push(sec(t + BLINK_FADE), sec(t + BLINK_FADE + hold), sec(t + 2 * BLINK_FADE + hold), sec(t + BLINK_PERIOD));
     values.push(1, 1, 0, 0);
   }
   times.push(1);
@@ -175,7 +179,7 @@ function useHoldCountdown(): number | null {
 
 export function NabiPressHold({ size }: { size: number }) {
   const ringR = 48.6; // ring outer edge sits on the box edge, so layout spacing is exact
-  const ledT = { ...NB_LOOP, times: LED.times };
+  const ledT = { ...NB_LOOP, times: LED.times, ease: 'easeInOut' as const };
   const left = useHoldCountdown();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }} aria-hidden>
