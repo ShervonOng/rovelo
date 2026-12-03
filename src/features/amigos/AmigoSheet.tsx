@@ -1,12 +1,17 @@
-import { Navigation } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link2, Mail, Navigation } from 'lucide-react';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
-import { Row, RowGroup } from '@/components/ui/Form';
+import { Button } from '@/components/ui/Button';
+import { QrCode } from '@/components/ui/QrCode';
+import { Row, RowGroup, TextField } from '@/components/ui/Form';
 import { toast } from '@/components/ui/Toast';
-import { color, space } from '@/design/tokens';
+import { color, font, radius, space } from '@/design/tokens';
+import { useAppViewport } from '@/design/viewport';
 import { useApp } from '@/store/appStore';
 import { formatDistance, initials } from '@/lib/format';
 import { IconButton } from '@/components/ui/TopBar';
+import type { Device } from '@/features/devices/types';
 import type { Amigo } from './types';
 
 export function AmigoAvatar({ amigo, size = 40 }: { amigo: Amigo; size?: number }) {
@@ -30,15 +35,55 @@ export function AmigoAvatar({ amigo, size = 40 }: { amigo: Amigo; size?: number 
   );
 }
 
-/** "Find my Amigo" — friends & family who share with you; Nabi can ping them. */
-export function AmigoSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+function sentAgo(ts: number, now = Date.now()) {
+  const m = Math.round((now - ts) / 60000);
+  if (m < 1) return 'Sent just now';
+  if (m < 60) return `Sent ${m} min ago`;
+  const h = Math.round(m / 60);
+  if (h < 24) return `Sent ${h} h ago`;
+  const d = Math.round(h / 24);
+  return `Sent ${d} day${d === 1 ? '' : 's'} ago`;
+}
+
+const isEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v.trim());
+
+/**
+ * "Find my Amigo" — two flows, decided by whether this Nabi is shared yet:
+ *   1. Not shared: invite people — scan a QR code, or send a request by email.
+ *   2. Shared: who can see it now, plus requests still waiting for a reply.
+ *      "Invite another Amigo" opens flow 1 on top (with a back arrow).
+ */
+export function AmigoSheet({ device, open, onClose }: { device: Device; open: boolean; onClose: () => void }) {
   const amigos = useApp((s) => s.amigos);
   const units = useApp((s) => s.settings.units);
-  const sharing = amigos.filter((a) => a.sharing);
-  const paused = amigos.filter((a) => !a.sharing);
+  const user = useApp((s) => s.user);
+  const cancelInvite = useApp((s) => s.cancelInvite);
 
+  const sharing = amigos.filter((a) => (device.amigoIds ?? []).includes(a.id));
+  const pending = device.invites ?? [];
+  const [inviting, setInviting] = useState(false);
+  useEffect(() => {
+    if (open) setInviting(false);
+  }, [open]);
+
+  // Flow 1 — nothing shared yet (or "Invite another Amigo" from flow 2)
+  if (sharing.length === 0 || inviting) {
+    return (
+      <Sheet
+        open={open}
+        onClose={onClose}
+        onBack={sharing.length && inviting ? () => setInviting(false) : undefined}
+        title={sharing.length ? 'Invite an Amigo' : 'Find my Amigo'}
+        subtitle={`Share ${device.name} with friends and family so you can find each other.`}
+      >
+        <InviteContent device={device} inviterName={user?.name ?? 'A friend'} showPending={sharing.length === 0 && pending.length > 0} />
+      </Sheet>
+    );
+  }
+
+  // Flow 2 — already shared
   return (
-    <Sheet open={open} onClose={onClose} title="Find my Amigo" subtitle="People sharing their location with you.">
+    <Sheet open={open} onClose={onClose} title="Find my Amigo" subtitle={`People who can see ${device.name}.`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}>
         <RowGroup title="Sharing now">
           {sharing.map((a) => (
@@ -55,17 +100,138 @@ export function AmigoSheet({ open, onClose }: { open: boolean; onClose: () => vo
             />
           ))}
         </RowGroup>
-        {paused.length ? (
-          <RowGroup title="Not sharing">
-            {paused.map((a) => (
-              <Row key={a.id} icon={<AmigoAvatar amigo={a} size={36} />} label={a.name} detail="Location paused" onClick={() => toast(`Asked ${a.name} to share`)} value="Ask" />
-            ))}
-          </RowGroup>
-        ) : null}
-        <Text variant="caption" color={color.textMuted} align="center">
-          Tip: share your location back so your Amigos can find you too.
-        </Text>
+        <PendingRequests
+          invites={pending}
+          onCancel={(id, email) => {
+            cancelInvite(device.id, id);
+            toast(`Request to ${email} cancelled`);
+          }}
+        />
+        <Button variant="glass" onClick={() => setInviting(true)}>
+          Invite another Amigo
+        </Button>
       </div>
     </Sheet>
+  );
+}
+
+function PendingRequests({ invites, onCancel }: { invites: NonNullable<Device['invites']>; onCancel: (id: string, email: string) => void }) {
+  return (
+    <RowGroup title="Pending requests">
+      {invites.length ? (
+        invites.map((inv) => (
+          <Row
+            key={inv.id}
+            icon={<Mail size={18} />}
+            label={inv.email}
+            detail={`${sentAgo(inv.sentAt)} · waiting for reply`}
+            control={
+              <button
+                type="button"
+                onClick={() => onCancel(inv.id, inv.email)}
+                aria-label={`Cancel request to ${inv.email}`}
+                style={{ minHeight: 40, padding: '0 14px', borderRadius: radius.pill, background: color.surface, boxShadow: `inset 0 0 0 1px ${color.hairline}`, fontWeight: 600, fontSize: 13, flexShrink: 0 }}
+              >
+                Cancel
+              </button>
+            }
+          />
+        ))
+      ) : (
+        <Row label="No pending requests" detail="Requests you send by email show up here until they’re accepted." />
+      )}
+    </RowGroup>
+  );
+}
+
+function InviteContent({ device, inviterName, showPending }: { device: Device; inviterName: string; showPending: boolean }) {
+  const vp = useAppViewport();
+  const sendInvite = useApp((s) => s.sendInvite);
+  const cancelInvite = useApp((s) => s.cancelInvite);
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string>();
+  const link = `rovelo://amigo/invite/${device.code}?from=${encodeURIComponent(inviterName)}`;
+  const qrSize = Math.min(180, vp.contentWidth * 0.46);
+
+  const send = () => {
+    const v = email.trim();
+    if (!isEmail(v)) return setError('Enter your friend’s email');
+    if ((device.invites ?? []).some((i) => i.email.toLowerCase() === v.toLowerCase())) return setError('You’ve already sent them a request');
+    sendInvite(device.id, v);
+    toast(`Request sent to ${v}`);
+    setEmail('');
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: space.xl }}>
+      {/* QR code */}
+      <section style={{ display: 'flex', flexDirection: 'column', gap: space.xs }}>
+        <Text variant="micro" color={color.textMuted} style={{ paddingLeft: space.xxs }}>
+          Scan to connect
+        </Text>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: space.md,
+            padding: space.md,
+            borderRadius: radius.md,
+            background: color.surface,
+            boxShadow: `inset 0 0 0 1px ${color.hairline}`,
+          }}
+        >
+          <div style={{ borderRadius: radius.sm, overflow: 'hidden', flexShrink: 0, lineHeight: 0 }}>
+            <QrCode value={link} size={qrSize} label={`QR code to connect with ${device.name}`} />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: space.sm, minWidth: 0 }}>
+            <Text variant="caption" color={color.textSecondary}>
+              Ask a friend to scan this with their phone camera.
+            </Text>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(link);
+                  toast('Invite link copied');
+                } catch {
+                  toast('Invite link ready to share');
+                }
+              }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40, alignSelf: 'flex-start', padding: '0 14px', borderRadius: radius.pill, background: color.surfaceRaised, boxShadow: `inset 0 0 0 1px ${color.hairline}`, fontFamily: font.sans, fontWeight: 600, fontSize: 13 }}
+            >
+              <Link2 size={15} />
+              Copy link
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Email request */}
+      <section style={{ display: 'flex', flexDirection: 'column', gap: space.sm }}>
+        <Text variant="micro" color={color.textMuted} style={{ paddingLeft: space.xxs }}>
+          Or invite by email
+        </Text>
+        <TextField
+          label="Friend’s email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(v) => (setEmail(v), setError(undefined))}
+          placeholder="friend@example.com"
+          error={error}
+        />
+        <Button onClick={send}>Send request</Button>
+      </section>
+
+      {showPending ? (
+        <PendingRequests
+          invites={device.invites ?? []}
+          onCancel={(id, e) => {
+            cancelInvite(device.id, id);
+            toast(`Request to ${e} cancelled`);
+          }}
+        />
+      ) : null}
+    </div>
   );
 }

@@ -23,7 +23,17 @@ export interface Device {
   leftBehindAlert: boolean;
   sharing: boolean;
   gestures?: GestureMap;
+  /** Amigos this tracker is shared with (ids into the Amigo list). */
+  amigoIds?: string[];
+  /** Share requests sent by email, not yet accepted. */
+  invites?: AmigoInvite[];
   addedAt: number;
+}
+
+export interface AmigoInvite {
+  id: string;
+  email: string;
+  sentAt: number;
 }
 
 export type Proximity = 'here' | 'near' | 'nearby' | 'far';

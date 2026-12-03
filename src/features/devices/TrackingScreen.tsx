@@ -241,7 +241,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
       ) : null}
 
       <ShareSheet device={device} open={sheet === 'share'} onClose={() => setSheet(null)} />
-      <AmigoSheet open={sheet === 'amigo'} onClose={() => setSheet(null)} />
+      <AmigoSheet device={device} open={sheet === 'amigo'} onClose={() => setSheet(null)} />
       {device.gestures ? <GesturesSheet device={device} open={sheet === 'gestures'} onClose={() => setSheet(null)} /> : null}
       <MoreSettingsSheet device={device} open={sheet === 'more'} onClose={() => setSheet(null)} onRemoved={() => home('home')} />
     </Screen>

@@ -32,6 +32,8 @@ interface AppState {
   addDevice: (input: { product: ProductKind; code: string; batteryPct: number; distanceM: number }) => Device;
   updateDevice: (id: string, patch: Partial<Device>) => void;
   setGestures: (id: string, g: GestureMap) => void;
+  sendInvite: (deviceId: string, email: string) => void;
+  cancelInvite: (deviceId: string, inviteId: string) => void;
 
   // software update (simulated)
   appVersion: string;
@@ -64,6 +66,8 @@ function sampleDevices(): Device[] {
       leftBehindAlert: true,
       sharing: false,
       gestures: defaultGestures(),
+      amigoIds: ['a1', 'a2'],
+      invites: [{ id: 'inv-1', email: 'sam.lee@gmail.com', sentAt: minutesAgo(60 * 26) }],
       addedAt: minutesAgo(60 * 24 * 30),
     },
     {
@@ -131,6 +135,18 @@ export const useApp = create<AppState>()(
         set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
       setGestures: (id, gestures) =>
         set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, gestures } : d)) })),
+      sendInvite: (deviceId, email) =>
+        set((s) => ({
+          devices: s.devices.map((d) =>
+            d.id === deviceId
+              ? { ...d, invites: [...(d.invites ?? []), { id: `inv-${Date.now().toString(36)}`, email, sentAt: Date.now() }] }
+              : d,
+          ),
+        })),
+      cancelInvite: (deviceId, inviteId) =>
+        set((s) => ({
+          devices: s.devices.map((d) => (d.id === deviceId ? { ...d, invites: (d.invites ?? []).filter((i) => i.id !== inviteId) } : d)),
+        })),
       removeDevice: (id) => set((s) => ({ devices: s.devices.filter((d) => d.id !== id) })),
 
       appVersion: '0.1.0',

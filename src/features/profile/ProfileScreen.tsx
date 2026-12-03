@@ -13,13 +13,13 @@ import { initials } from '@/lib/format';
 export function ProfileScreen() {
   const vp = useAppViewport();
   const reset = useNav((s) => s.reset);
-  const { user, devices, amigos, signOut } = useApp();
+  const { user, devices, signOut } = useApp();
   if (!user) return null;
 
   const stats = [
     { label: 'Devices', value: devices.length },
     { label: 'Connected', value: devices.filter((d) => d.connected).length },
-    { label: 'Amigos', value: amigos.filter((a) => a.sharing).length },
+    { label: 'Amigos', value: new Set(devices.flatMap((d) => d.amigoIds ?? [])).size },
   ];
 
   return (
