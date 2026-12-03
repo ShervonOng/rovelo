@@ -338,3 +338,9 @@ But on all the pages, there is a very weird gradient cut off at the top and bott
 *Attached: Quicpin and Nabi product pages on iPhone Safari — apricot screen, burgundy status bar and toolbar.*
 
 For Quicpin And Nabi Product pages, the border colors on top and bottom are also not matching to the apricot colors of the product pages
+
+---
+
+## 32 · Bar colour still out of sync — 3 Dec 2026, 15:35
+
+Some pages are still not correctly synced in the border color. It's like the previous prompt was not executed

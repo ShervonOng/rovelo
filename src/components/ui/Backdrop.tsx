@@ -1,5 +1,4 @@
-import { useEffect } from 'react';
-import { mixHex, setSystemChromeColor } from '@/lib/systemChrome';
+import { mixHex, useSystemChromeColor } from '@/lib/systemChrome';
 import { palette } from '@/design/tokens';
 
 /**
@@ -13,7 +12,7 @@ const EDGE_FADE = 'linear-gradient(to bottom, transparent 0%, #000 14%, #000 86%
 export function Backdrop({ warmth = 0, intensity = 1 }: { warmth?: number; intensity?: number }) {
   // Screen colour: burgundy warmed toward terracotta. Also the flat colour at the edges.
   const edge = mixHex(palette.burgundy, palette.terracotta, warmth * 0.92);
-  useEffect(() => setSystemChromeColor(edge), [edge]);
+  useSystemChromeColor(edge);
 
   return (
     // The warm tint is painted as the layer's own background-colour (identical look to burgundy + a
