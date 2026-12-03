@@ -2,19 +2,18 @@ import { LogOut, UserRoundPen } from 'lucide-react';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
-import { Row, RowGroup, Toggle } from '@/components/ui/Form';
+import { Row, RowGroup } from '@/components/ui/Form';
 import { toast } from '@/components/ui/Toast';
 import { color, font, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { useNav } from '@/app/navigation/navigator';
 import { useApp } from '@/store/appStore';
 import { initials } from '@/lib/format';
-import { AmigoAvatar } from '@/features/amigos/AmigoSheet';
 
 export function ProfileScreen() {
   const vp = useAppViewport();
   const reset = useNav((s) => s.reset);
-  const { user, devices, amigos, signOut, toggleAmigoSharing } = useApp();
+  const { user, devices, amigos, signOut } = useApp();
   if (!user) return null;
 
   const stats = [
@@ -65,17 +64,6 @@ export function ProfileScreen() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.xl }}>
-        <RowGroup title="Share my location with">
-          {amigos.map((a) => (
-            <Row
-              key={a.id}
-              icon={<AmigoAvatar amigo={a} size={36} />}
-              label={a.name}
-              detail={a.relation}
-              control={<Toggle label={`Share with ${a.name}`} on={a.sharing} onChange={() => toggleAmigoSharing(a.id)} />}
-            />
-          ))}
-        </RowGroup>
         <RowGroup title="Account">
           <Row icon={<UserRoundPen size={18} />} label="Edit profile" onClick={() => toast('Profile editing is coming soon')} />
           <Row
