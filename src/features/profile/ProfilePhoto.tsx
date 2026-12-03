@@ -180,7 +180,7 @@ export function EditProfileSheet({ open, onClose }: { open: boolean; onClose: ()
     <Sheet open={open} onClose={onClose} title="Edit profile">
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: space.md }}>
-          <Avatar user={{ ...user, name: name || user.name }} size={64} onClick={() => setStep('photo')} badge />
+          <Avatar user={{ ...user, name: name || user.name }} size={64} onClick={() => setStep('photo')} />
           <Button variant="glass" full={false} onClick={() => setStep('photo')} style={{ minHeight: 44, padding: `0 ${space.md}px`, fontSize: 14 }}>
             {user.photo ? 'Change photo' : 'Add photo'}
           </Button>

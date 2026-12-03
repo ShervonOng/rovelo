@@ -5,7 +5,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
 import { TopBar } from '@/components/ui/TopBar';
-import { Pill, StatusPill } from '@/components/ui/Pill';
+import { StatusPill } from '@/components/ui/Pill';
 import { Battery } from '@/components/ui/Battery';
 import { toast } from '@/components/ui/Toast';
 import { color, space, touch } from '@/design/tokens';
@@ -187,15 +187,14 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
               {device.name}
             </Text>
             {device.place ? (
-              <Text variant="caption" color={color.textMuted} style={{ marginTop: space.xxs, display: 'flex', alignItems: 'center', gap: 4 }}>
-                <MapPin size={12} strokeWidth={2} style={{ flexShrink: 0 }} />
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{device.place}</span>
+              <Text variant="caption" color={color.textMuted} style={{ marginTop: space.xxs, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {device.place}
               </Text>
             ) : null}
           </div>
-          {device.lost ? <Pill tone="away">Lost mode</Pill> : <StatusPill connected={device.connected} />}
+          <StatusPill connected={device.connected} />
         </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: space.sm, gap: space.sm }}>
+        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: space.xl, gap: space.sm }}>
           <div>
             <Text variant="micro" color={color.textMuted}>
               Distance

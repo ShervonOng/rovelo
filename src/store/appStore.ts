@@ -56,6 +56,13 @@ interface AppState {
 
 const minutesAgo = (m: number) => Date.now() - m * 60_000;
 
+/** Mockup only: a random street-level location, "Street, Singapore". Real builds reverse-geocode the last fix. */
+const STREETS = [
+  'Kallang Ave', 'Tiong Bahru Rd', 'Orchard Rd', 'Jurong Gateway Rd', 'Tampines Ave 4', 'Holland Rd', 'Bukit Timah Rd',
+  'Serangoon Rd', 'Marina Blvd', 'Ang Mo Kio Ave 3', 'East Coast Rd', 'Punggol Way', 'Bras Basah Rd', 'Commonwealth Ave',
+];
+const randomPlace = () => `${STREETS[Math.floor(Math.random() * STREETS.length)]}, Singapore`;
+
 /** Devices for a returning user, so the "re-entry" path shows a lived-in home. */
 function sampleDevices(): Device[] {
   return [
@@ -71,14 +78,14 @@ function sampleDevices(): Device[] {
       leftBehindAlert: true,
       sharing: false,
       gestures: defaultGestures(),
-      place: 'Kallang Ave, Singapore',
+      place: randomPlace(),
       amigoIds: ['a1', 'a2'],
       invites: [{ id: 'inv-1', email: 'sam.lee@gmail.com', sentAt: minutesAgo(60 * 26) }],
       addedAt: minutesAgo(60 * 24 * 30),
     },
     {
       id: 'd-2184',
-      place: 'Tiong Bahru Rd, Singapore',
+      place: randomPlace(),
       code: '2184',
       product: 'quicpin',
       name: 'Passport',
@@ -92,7 +99,7 @@ function sampleDevices(): Device[] {
     },
     {
       id: 'd-7731',
-      place: 'Jurong Gateway Rd, Singapore',
+      place: randomPlace(),
       code: '7731',
       product: 'quicpin',
       name: 'Camera bag',
@@ -135,7 +142,7 @@ export const useApp = create<AppState>()(
           leftBehindAlert: true,
           sharing: false,
           gestures: product === 'nabi' ? defaultGestures() : undefined,
-          place: 'Kallang Ave, Singapore', // mock: the phone's rough location at pairing
+          place: randomPlace(), // mock: stands in for the phone's rough location at pairing
           addedAt: Date.now(),
         };
         set((s) => ({ devices: [...s.devices, device] }));
