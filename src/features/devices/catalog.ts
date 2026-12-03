@@ -26,7 +26,7 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
     blurb: 'Disposable trackers for bottles, passports, helmets and small items.',
     setupSteps: ['Keep Quicpin close to your phone', 'Pull the tab when ready', 'Start searching for Quicpin'],
     searchingHint: 'Looking for Quicpin’s signal',
-    actions: ['directions', 'share'],
+    actions: ['directions', 'share', 'lost'],
   },
   nabi: {
     kind: 'nabi',
@@ -34,7 +34,7 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
     blurb: 'A charm for keys and bags — with sound, gestures and find-your-friend features.',
     setupSteps: ['Keep Nabi close to your phone', 'Press and hold Nabi for 5 seconds', 'Start searching for Nabi'],
     searchingHint: 'Looking for Nabi’s signal',
-    actions: ['directions', 'share', 'sound', 'amigo', 'gestures'],
+    actions: ['directions', 'share', 'sound', 'amigo', 'gestures', 'lost'],
   },
 };
 
@@ -70,6 +70,18 @@ export const GESTURE_CATEGORIES: GestureCategorySpec[] = [
     },
   },
   {
+    key: 'social',
+    label: 'Social media',
+    detail: 'Posts, stories and photos',
+    options: {
+      tap: ['Like post', 'Pause / play video', 'Do nothing'],
+      doubleTap: ['Save post', 'Share post', 'Do nothing'],
+      pressHold: ['Take a photo', 'Start recording', 'Do nothing'],
+      swipeUp: ['Next post', 'Next story', 'Do nothing'],
+      swipeDown: ['Previous post', 'Previous story', 'Do nothing'],
+    },
+  },
+  {
     key: 'productivity',
     label: 'Productivity',
     detail: 'Slides and work',
@@ -86,7 +98,12 @@ export const GESTURE_CATEGORIES: GestureCategorySpec[] = [
 export function defaultGestures(): GestureMap {
   const pick = (c: GestureCategorySpec) =>
     Object.fromEntries(Object.entries(c.options).map(([t, opts]) => [t, opts[0]!])) as Record<GestureTrigger, string>;
-  return { entertainment: pick(GESTURE_CATEGORIES[0]!), productivity: pick(GESTURE_CATEGORIES[1]!) };
+  return Object.fromEntries(GESTURE_CATEGORIES.map((c) => [c.key, pick(c)])) as GestureMap;
+}
+
+/** Stored gestures with any newer categories filled in from defaults. */
+export function withDefaultGestures(g?: Partial<GestureMap>): GestureMap {
+  return { ...defaultGestures(), ...g };
 }
 
 export const ACTION_LABEL: Record<DeviceAction, string> = {
@@ -95,4 +112,5 @@ export const ACTION_LABEL: Record<DeviceAction, string> = {
   sound: 'Play sound',
   amigo: 'Find my Amigo',
   gestures: 'Gestures',
+  lost: 'Lost',
 };

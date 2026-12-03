@@ -1,19 +1,21 @@
+import { useState } from 'react';
 import { LogOut, UserRoundPen } from 'lucide-react';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
 import { Row, RowGroup } from '@/components/ui/Form';
-import { toast } from '@/components/ui/Toast';
-import { color, font, space } from '@/design/tokens';
+import { color, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { useNav } from '@/app/navigation/navigator';
 import { useApp } from '@/store/appStore';
-import { initials } from '@/lib/format';
+import { Avatar, EditProfileSheet, ProfilePhotoSheet } from './ProfilePhoto';
 
 export function ProfileScreen() {
   const vp = useAppViewport();
   const reset = useNav((s) => s.reset);
   const { user, devices, signOut } = useApp();
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
   if (!user) return null;
 
   const stats = [
@@ -25,23 +27,7 @@ export function ProfileScreen() {
   return (
     <Screen withTabBar>
       <div style={{ display: 'flex', alignItems: 'center', gap: space.md, paddingTop: vp.compactHeight ? space.xs : space.lg, marginBottom: space.xl }}>
-        <span
-          style={{
-            width: 72,
-            height: 72,
-            borderRadius: 36,
-            display: 'grid',
-            placeItems: 'center',
-            background: color.accent,
-            color: color.onAccent,
-            fontFamily: font.serif,
-            fontStyle: 'italic',
-            fontSize: 28,
-            flexShrink: 0,
-          }}
-        >
-          {initials(user.name)}
-        </span>
+        <Avatar user={user} onClick={() => setPhotoOpen(true)} badge />
         <div style={{ minWidth: 0 }}>
           <Text variant="title">{user.name}</Text>
           <Text variant="caption" color={color.textMuted} style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -65,7 +51,7 @@ export function ProfileScreen() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.xl }}>
         <RowGroup title="Account">
-          <Row icon={<UserRoundPen size={18} />} label="Edit profile" onClick={() => toast('Profile editing is coming soon')} />
+          <Row icon={<UserRoundPen size={18} />} label="Edit profile" onClick={() => setEditOpen(true)} />
           <Row
             icon={<LogOut size={18} />}
             label="Sign out"
@@ -76,6 +62,8 @@ export function ProfileScreen() {
           />
         </RowGroup>
       </div>
+      <ProfilePhotoSheet open={photoOpen} onClose={() => setPhotoOpen(false)} />
+      <EditProfileSheet open={editOpen} onClose={() => setEditOpen(false)} />
     </Screen>
   );
 }

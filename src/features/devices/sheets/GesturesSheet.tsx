@@ -1,16 +1,17 @@
 import { useState, type ComponentType } from 'react';
-import { ChevronsDown, ChevronsUp, Clapperboard, Hand, MousePointerClick, Pointer, Presentation } from 'lucide-react';
+import { ChevronsDown, ChevronsUp, Clapperboard, Hand, Heart, MousePointerClick, Pointer, Presentation } from 'lucide-react';
 import { Sheet } from '@/components/ui/Sheet';
 import { Radio, Row, RowGroup } from '@/components/ui/Form';
 import { toast } from '@/components/ui/Toast';
 import { useApp } from '@/store/appStore';
-import { GESTURE_CATEGORIES, GESTURE_TRIGGERS, defaultGestures } from '../catalog';
+import { GESTURE_CATEGORIES, GESTURE_TRIGGERS, withDefaultGestures } from '../catalog';
 import type { Device, GestureCategory, GestureTrigger } from '../types';
 
 type Icon = ComponentType<{ size?: number; strokeWidth?: number }>;
 
 const CATEGORY_ICON: Record<GestureCategory, Icon> = {
   entertainment: Clapperboard,
+  social: Heart,
   productivity: Presentation,
 };
 
@@ -31,7 +32,7 @@ export function GesturesSheet({ device, open, onClose }: { device: Device; open:
   const [category, setCategory] = useState<GestureCategory | null>(null);
   const [trigger, setTrigger] = useState<GestureTrigger | null>(null);
 
-  const g = device.gestures ?? defaultGestures();
+  const g = withDefaultGestures(device.gestures);
   const cat = GESTURE_CATEGORIES.find((c) => c.key === category);
   const trig = GESTURE_TRIGGERS.find((t) => t.key === trigger);
 

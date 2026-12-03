@@ -190,3 +190,39 @@ For
 * The "friend's email" should not go past the "or invite by email"
 
 2. I can't see the 2nd situation where if Nabi is already shared. Is there a way to temporarily see this?
+
+---
+
+## 19 · Prompt log — 3 Dec 2026, 12:45
+
+Collate all the prompts above and store them in a file named PROMPTS.md
+
+---
+
+## 20 · Social gestures, profile photo, location, Lost mode — 3 Dec 2026, 13:38
+
+1. For gestures, add one more category under Entertainment, for Social Media.
+
+
+2. For Profile tap, allow for change profile photo. Right now the behaviour of the letter in the circle is kept the same.
+
+* Just when the user clicks on the circle, it will prompt them to add a profile photo.
+* Also add another pathway within edit profile
+
+
+3. For both Nabi and Quicpin page,
+
+* Add a rough location fine print under product name, space out accordingly. The current device and Name size leave it first. Eg.
+
+Device ID 5002
+Nabi 2
+Kallang Ave, Singapore
+
+4. In both Quicpin and Nabi add a new tab called "Lost" In the tab
+
+* A pop up for adding your phone number will be requested, but optional
+* Next a another pop up will appear,  a edittable text box will be shown, stating that this message will be shown when someone finds it. "This item is lost, please call me" greyed out, but users can change it.
+
+This message is not edittable by other users, only the one who created it.
+
+* Once the message has been set. a new pop up - There is a toggle for Notify when found. - And another toggle for when to recieve email updates. And the summary of the phone number entered and note entered previously. - At the end of it there should be a activate button.

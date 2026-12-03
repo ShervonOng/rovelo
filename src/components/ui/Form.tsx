@@ -264,3 +264,60 @@ export function Radio({ selected }: { selected: boolean }) {
     />
   );
 }
+
+/** Multi-line text box. Placeholder shows greyed default copy until the user types. */
+export function TextArea({
+  label,
+  value,
+  onChange,
+  placeholder,
+  rows = 4,
+  maxLength,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  rows?: number;
+  maxLength?: number;
+}) {
+  const id = useId();
+  const { typeScale } = useAppViewport();
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: space.xs }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <label htmlFor={id}>
+          <Text variant="caption" as="span" color={color.textSecondary}>
+            {label}
+          </Text>
+        </label>
+        {maxLength ? (
+          <Text variant="caption" as="span" color={color.textMuted}>
+            {value.length}/{maxLength}
+          </Text>
+        ) : null}
+      </div>
+      <textarea
+        id={id}
+        value={value}
+        rows={rows}
+        maxLength={maxLength}
+        placeholder={placeholder}
+        onChange={(e) => onChange(e.target.value)}
+        style={{
+          resize: 'none',
+          padding: space.md,
+          borderRadius: radius.sm + 4,
+          border: 0,
+          outline: 'none',
+          background: color.surface,
+          boxShadow: `inset 0 0 0 1px ${color.hairline}`,
+          color: color.text,
+          fontFamily: font.sans,
+          fontSize: Math.max(16, 16 * typeScale),
+          lineHeight: 1.45,
+        }}
+      />
+    </div>
+  );
+}

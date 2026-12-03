@@ -91,3 +91,9 @@ input {
     transition-duration: 0.001ms !important;
   }
 }
+
+input::placeholder,
+textarea::placeholder {
+  color: rgba(231, 231, 231, 0.42);
+  opacity: 1;
+}

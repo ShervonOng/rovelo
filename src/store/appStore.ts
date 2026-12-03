@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { safeStorage } from './storage';
-import type { Device, GestureMap, ProductKind } from '@/features/devices/types';
+import type { Device, GestureMap, LostMode, ProductKind } from '@/features/devices/types';
 import { PRODUCTS, defaultGestures } from '@/features/devices/catalog';
 import type { Amigo } from '@/features/amigos/types';
 import { SAMPLE_AMIGOS } from '@/features/amigos/sample';
@@ -9,6 +9,8 @@ import { SAMPLE_AMIGOS } from '@/features/amigos/sample';
 export interface User {
   name: string;
   email: string;
+  /** Small data-URL avatar (downscaled before saving). Initials show when absent. */
+  photo?: string;
 }
 
 export interface Settings {
@@ -27,6 +29,7 @@ interface AppState {
   // session
   signIn: (user: User, opts?: { returning?: boolean }) => void;
   signOut: () => void;
+  updateUser: (patch: Partial<User>) => void;
 
   // devices
   addDevice: (input: { product: ProductKind; code: string; batteryPct: number; distanceM: number }) => Device;
@@ -35,6 +38,7 @@ interface AppState {
   sendInvite: (deviceId: string, email: string) => void;
   cancelInvite: (deviceId: string, inviteId: string) => void;
   addAmigoToDevice: (deviceId: string, amigoId: string) => void;
+  setLost: (deviceId: string, lost: LostMode | null) => void;
 
   // software update (simulated)
   appVersion: string;
@@ -67,12 +71,14 @@ function sampleDevices(): Device[] {
       leftBehindAlert: true,
       sharing: false,
       gestures: defaultGestures(),
+      place: 'Kallang Ave, Singapore',
       amigoIds: ['a1', 'a2'],
       invites: [{ id: 'inv-1', email: 'sam.lee@gmail.com', sentAt: minutesAgo(60 * 26) }],
       addedAt: minutesAgo(60 * 24 * 30),
     },
     {
       id: 'd-2184',
+      place: 'Tiong Bahru Rd, Singapore',
       code: '2184',
       product: 'quicpin',
       name: 'Passport',
@@ -86,6 +92,7 @@ function sampleDevices(): Device[] {
     },
     {
       id: 'd-7731',
+      place: 'Jurong Gateway Rd, Singapore',
       code: '7731',
       product: 'quicpin',
       name: 'Camera bag',
@@ -111,6 +118,7 @@ export const useApp = create<AppState>()(
       signIn: (user, opts) =>
         set({ user, devices: opts?.returning ? sampleDevices() : [], amigos: SAMPLE_AMIGOS }),
       signOut: () => set({ user: null, devices: [] }),
+      updateUser: (patch) => set((s) => (s.user ? { user: { ...s.user, ...patch } } : {})),
 
       addDevice: ({ product, code, batteryPct, distanceM }) => {
         const spec = PRODUCTS[product];
@@ -127,6 +135,7 @@ export const useApp = create<AppState>()(
           leftBehindAlert: true,
           sharing: false,
           gestures: product === 'nabi' ? defaultGestures() : undefined,
+          place: 'Kallang Ave, Singapore', // mock: the phone's rough location at pairing
           addedAt: Date.now(),
         };
         set((s) => ({ devices: [...s.devices, device] }));
@@ -154,6 +163,8 @@ export const useApp = create<AppState>()(
             d.id === deviceId && !(d.amigoIds ?? []).includes(amigoId) ? { ...d, amigoIds: [...(d.amigoIds ?? []), amigoId] } : d,
           ),
         })),
+      setLost: (deviceId, lost) =>
+        set((s) => ({ devices: s.devices.map((d) => (d.id === deviceId ? { ...d, lost: lost ?? undefined } : d)) })),
       removeDevice: (id) => set((s) => ({ devices: s.devices.filter((d) => d.id !== id) })),
 
       appVersion: '0.1.0',

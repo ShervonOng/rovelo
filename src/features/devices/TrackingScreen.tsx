@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { AnimatePresence, motion as m } from 'motion/react';
-import { ChevronUp, Hand, MapPin, Navigation, Share2, Users, Volume2, VolumeX } from 'lucide-react';
+import { ChevronUp, Hand, MapPin, MapPinOff, Navigation, Share2, Users, Volume2, VolumeX } from 'lucide-react';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
 import { TopBar } from '@/components/ui/TopBar';
-import { StatusPill } from '@/components/ui/Pill';
+import { Pill, StatusPill } from '@/components/ui/Pill';
 import { Battery } from '@/components/ui/Battery';
 import { toast } from '@/components/ui/Toast';
 import { color, space, touch } from '@/design/tokens';
@@ -23,9 +23,10 @@ import { ProximityRings } from './components/ProximityRings';
 import { ShareSheet } from './sheets/ShareSheet';
 import { GesturesSheet } from './sheets/GesturesSheet';
 import { MoreSettingsSheet } from './sheets/MoreSettingsSheet';
+import { LostSheet } from './sheets/LostSheet';
 import type { DeviceAction } from './types';
 
-type SheetKey = 'share' | 'amigo' | 'gestures' | 'more' | null;
+type SheetKey = 'share' | 'amigo' | 'gestures' | 'lost' | 'more' | null;
 
 const ICONS: Record<DeviceAction, ComponentType<{ size?: number; strokeWidth?: number }>> = {
   directions: Navigation,
@@ -33,6 +34,7 @@ const ICONS: Record<DeviceAction, ComponentType<{ size?: number; strokeWidth?: n
   sound: Volume2,
   amigo: Users,
   gestures: Hand,
+  lost: MapPinOff,
 };
 
 /**
@@ -106,6 +108,9 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
       case 'amigo':
         setSheet('amigo');
         break;
+      case 'lost':
+        setSheet('lost');
+        break;
       case 'gestures':
         setSheet('gestures');
         break;
@@ -116,6 +121,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
     if (a === 'directions' && approaching) return 'Stop directions';
     if (a === 'sound' && sound) return 'Stop sound';
     if (a === 'share' && device.sharing) return 'Sharing on';
+    if (a === 'lost' && device.lost) return 'Lost mode on';
     return ACTION_LABEL[a];
   };
 
@@ -180,8 +186,14 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
             <Text variant="title" style={{ marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {device.name}
             </Text>
+            {device.place ? (
+              <Text variant="caption" color={color.textMuted} style={{ marginTop: space.xxs, display: 'flex', alignItems: 'center', gap: 4 }}>
+                <MapPin size={12} strokeWidth={2} style={{ flexShrink: 0 }} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{device.place}</span>
+              </Text>
+            ) : null}
           </div>
-          <StatusPill connected={device.connected} />
+          {device.lost ? <Pill tone="away">Lost mode</Pill> : <StatusPill connected={device.connected} />}
         </div>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: space.sm, gap: space.sm }}>
           <div>
@@ -205,7 +217,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${spec.actions.length > 2 && vp.wide ? 3 : 2}, minmax(0, 1fr))`, gap: space.sm, marginTop: space.sm }}>
         {spec.actions.map((a) => {
           const Icon = a === 'sound' && sound ? VolumeX : ICONS[a];
-          const active = (a === 'directions' && approaching) || (a === 'sound' && sound) || (a === 'share' && device.sharing);
+          const active = (a === 'directions' && approaching) || (a === 'sound' && sound) || (a === 'share' && device.sharing) || (a === 'lost' && !!device.lost);
           return (
             <Glass
               key={a}
@@ -243,6 +255,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
       <ShareSheet device={device} open={sheet === 'share'} onClose={() => setSheet(null)} />
       <AmigoSheet device={device} open={sheet === 'amigo'} onClose={() => setSheet(null)} />
       {device.gestures ? <GesturesSheet device={device} open={sheet === 'gestures'} onClose={() => setSheet(null)} /> : null}
+      <LostSheet device={device} open={sheet === 'lost'} onClose={() => setSheet(null)} />
       <MoreSettingsSheet device={device} open={sheet === 'more'} onClose={() => setSheet(null)} onRemoved={() => home('home')} />
     </Screen>
   );
