@@ -13,7 +13,8 @@ const IMG_W = 489;
 const IMG_H = 520;
 const LED = { x0: 0.4806, x1: 0.5194, y0: 0.1462, y1: 0.2981, litY1: 0.245 };
 const LED_BLUE = '#3BA4FF';
-const PULSE = { duration: 1.4, repeat: Infinity, ease: 'easeInOut' as const, times: [0, 0.32, 0.5, 0.82, 1] };
+// one ease per segment (a single string would bend the whole loop's timeline)
+const PULSE = { duration: 1.4, repeat: Infinity, ease: Array<'easeInOut'>(4).fill('easeInOut'), times: [0, 0.32, 0.5, 0.82, 1] };
 const ON = [0, 1, 1, 0, 0];
 const OFF = ON.map((v) => 1 - v);
 

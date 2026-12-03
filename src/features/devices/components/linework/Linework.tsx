@@ -142,6 +142,12 @@ const BLINK_END_S = BLINK_START + BLINKS * BLINK_PERIOD; // 9.6 s
 const NB_DURATION = BLINK_END_S + 0.6;
 const sec = (t: number) => t / NB_DURATION;
 const NB_LOOP = { duration: NB_DURATION, repeat: Infinity, ease: 'linear' as const };
+/**
+ * One easing per segment. A single ease string on a keyframed loop is applied
+ * to the whole loop's timeline (hardware-accelerated path), which shifts every
+ * keyframe — e.g. the fingertip used to vanish ~1.8 s before the ring completed.
+ */
+const perSegment = <E extends string>(ease: E, keyframes: number) => Array<E>(keyframes - 1).fill(ease);
 const PRESS_START = sec(PRESS_START_S);
 const PRESS = sec(HOLD_START_S);
 const DONE = sec(BLINK_START); // ring complete after exactly 5 s of holding
@@ -186,7 +192,7 @@ const START_AFTER_MS = 450;
 
 export function NabiPressHold({ size }: { size: number }) {
   const ringR = 48.6; // ring outer edge sits on the box edge, so layout spacing is exact
-  const ledT = { ...NB_LOOP, times: LED.times, ease: 'easeInOut' as const };
+  const ledT = { ...NB_LOOP, times: LED.times, ease: perSegment('easeInOut', LED.times.length) };
   const [paused, setPaused] = useState(true);
   useEffect(() => {
     const t = setTimeout(() => setPaused(false), START_AFTER_MS);
@@ -223,7 +229,7 @@ export function NabiPressHold({ size }: { size: number }) {
           style={{ overflow: 'visible', transformOrigin: '50% 50%' }}
           initial={{ scale: 1 }}
           animate={run({ scale: [1, 1, 0.93, 0.93, 1, 1, 1, 1] })}
-          transition={{ ...NB_LOOP, times: NB_TIMES, ease: 'easeInOut' }}
+          transition={{ ...NB_LOOP, times: NB_TIMES, ease: perSegment('easeInOut', NB_TIMES.length) }}
         >
           <path d={NB.silhouette} {...stroke(LINE, 2)} fill="rgba(255,255,255,0.05)" />
           <path d={NB.face} {...stroke(FINE, 1.2)} />
@@ -255,7 +261,7 @@ export function NabiPressHold({ size }: { size: number }) {
             initial={{ opacity: 0, scale: 1.45 }}
             animate={run({ opacity: [0, 1, 1, 1, 0, 0, 0, 0], scale: [1.45, 1.3, 1, 1, 1.2, 1.2, 1.3, 1.3] })}
             style={{ transformOrigin: '455px 560px' }}
-            transition={{ ...NB_LOOP, times: NB_TIMES, ease: 'easeOut' }}
+            transition={{ ...NB_LOOP, times: NB_TIMES, ease: perSegment('easeOut', NB_TIMES.length) }}
           />
         </m.svg>
       </div>

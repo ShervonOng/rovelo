@@ -280,3 +280,9 @@ Nabi has a buzzer, that is monotone, no changes in pitch.
 1. In Profile tab, swap the Amigo and account sections.
 2. There seems to be a bug around the profile circles for amigos. Like a grey sqround around the circle. Please remove the grey sqround.
 3. In the Set up nabi page. The current animation for Nabi shows the nabi already pressed. Delay the press for 0.5 sec, at least some time for the user to see the action of pressing. Adjust the timer accordingly.
+
+---
+
+## 25 · Fingertip timing — 3 Dec 2026, 14:57
+
+The set up nabi page, for the animation looks better now. But the fingertip disappears before the timer full completes. it should only dissapear when the circle is fully completed.
