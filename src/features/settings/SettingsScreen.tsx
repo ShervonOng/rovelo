@@ -65,7 +65,7 @@ export function SettingsScreen() {
           />
         </RowGroup>
         <RowGroup title="Experience">
-          <Row icon={<Vibrate size={18} />} label="Haptics" control={<Toggle label="Haptics" on={settings.haptics} onChange={(v) => set({ haptics: v })} />} />
+          <Row icon={<Vibrate size={18} />} label="Buzzing" control={<Toggle label="Buzzing" on={settings.haptics} onChange={(v) => set({ haptics: v })} />} />
           <Row icon={<Ruler size={18} />} label="Distance units" control={<Segmented value={settings.units} onChange={(v) => set({ units: v })} />} />
         </RowGroup>
         <RowGroup title="Support">
