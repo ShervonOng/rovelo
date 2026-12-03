@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { motion as m } from 'motion/react';
+import { AnimatePresence, motion as m } from 'motion/react';
 import { color } from '@/design/tokens';
 
 /**
@@ -173,6 +173,10 @@ const LED = (() => {
 })();
 
 /** Seconds left in the 5 s hold, synced to the animation loop (null outside the hold). */
+/**
+ * Seconds left in the 5 s hold (5 → 1), or `null` once the ring is complete
+ * and Nabi is pairing. Synced to the animation loop.
+ */
 function useHoldCountdown(paused: boolean): number | null {
   const [left, setLeft] = useState<number | null>(5);
   useEffect(() => {
@@ -266,22 +270,43 @@ export function NabiPressHold({ size }: { size: number }) {
         </m.svg>
       </div>
     </div>
-      {/* 5 → 1 countdown, below the ring */}
+      {/* "hold 5s" → 1s, then "Looking for Nabi's signal" on the same line */}
       <div
         style={{
-          display: 'flex',
-          alignItems: 'baseline',
-          gap: 2,
+          position: 'relative',
           height: Math.round(size * 0.12),
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'center',
           fontFamily: "'Fraunces Variable', Georgia, serif",
           fontStyle: 'italic',
           color: '#FFF8F2',
-          opacity: left === null ? 0 : 1,
-          transition: 'opacity 250ms ease',
         }}
       >
-        <span style={{ fontSize: Math.round(size * 0.11), lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{left ?? 5}</span>
-        <span style={{ fontSize: Math.round(size * 0.06), opacity: 0.7 }}>s</span>
+        <AnimatePresence initial={false} mode="wait">
+          {/* keyed by phase only, so the number swaps in place and never re-shows "5" while fading out;
+              mode="wait" fades the old line out before the new one fades in (no overlapping text) */}
+          <m.div
+            key={left === null ? 'signal' : 'hold'}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            style={{ position: 'absolute', inset: 0, display: 'flex', justifyContent: 'center', alignItems: 'baseline', gap: 4 }}
+          >
+            {left === null ? (
+              <span style={{ fontSize: Math.round(size * 0.06), opacity: 0.85, whiteSpace: 'nowrap' }}>Looking for Nabi’s signal</span>
+            ) : (
+              <>
+                <span style={{ fontSize: Math.round(size * 0.06), opacity: 0.7 }}>hold</span>
+                <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 2 }}>
+                  <span style={{ fontSize: Math.round(size * 0.11), lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{left}</span>
+                  <span style={{ fontSize: Math.round(size * 0.06), opacity: 0.7 }}>s</span>
+                </span>
+              </>
+            )}
+          </m.div>
+        </AnimatePresence>
       </div>
     </div>
   );

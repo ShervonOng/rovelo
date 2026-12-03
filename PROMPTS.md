@@ -286,3 +286,13 @@ Nabi has a buzzer, that is monotone, no changes in pitch.
 ## 25 · Fingertip timing — 3 Dec 2026, 14:57
 
 The set up nabi page, for the animation looks better now. But the fingertip disappears before the timer full completes. it should only dissapear when the circle is fully completed.
+
+---
+
+## 26 · Countdown copy and glitch — 3 Dec 2026, 15:01
+
+1. There is also a glitch in the number count down where upon completion the 5s appears for a few milliseconds.
+
+
+2. Instead of just saying 5s. Update it to "hold 5s" then count down the number the "hold" text the same size as the "s"
+3. When count down is finished. In the same line say "looking for nabi's signal"
