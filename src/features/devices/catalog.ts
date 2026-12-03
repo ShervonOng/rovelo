@@ -17,6 +17,8 @@ export interface ProductSpec {
   searchingHint: string;
   /** Actions on the live-tracking screen, in grid order (2 per row). */
   actions: DeviceAction[];
+  /** Tracker software: what ships in the box, the latest release, and what's new in it. */
+  firmware: { shipped: string; latest: string; notes: string[] };
 }
 
 export const PRODUCTS: Record<ProductKind, ProductSpec> = {
@@ -26,7 +28,12 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
     blurb: 'Disposable trackers for bottles, passports, helmets and small items.',
     setupSteps: ['Keep Quicpin close to your phone', 'Pull the tab when ready', 'Start searching for Quicpin'],
     searchingHint: 'Looking for Quicpin’s signal',
-    actions: ['directions', 'share', 'lost'],
+    actions: ['directions', 'share', 'lost', 'update'],
+    firmware: {
+      shipped: '1.1.0',
+      latest: '1.2.0',
+      notes: ['Longer battery life', 'Stronger signal through bags and wallets', 'More accurate distance'],
+    },
   },
   nabi: {
     kind: 'nabi',
@@ -34,7 +41,12 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
     blurb: 'A charm for keys and bags — with sound, gestures and find-your-friend features.',
     setupSteps: ['Keep Nabi close to your phone', 'Press and hold Nabi for 5 seconds', 'Start searching for Nabi'],
     searchingHint: 'Looking for Nabi’s signal',
-    actions: ['directions', 'share', 'sound', 'amigo', 'gestures', 'lost'],
+    actions: ['directions', 'share', 'sound', 'amigo', 'gestures', 'lost', 'update'],
+    firmware: {
+      shipped: '2.3.0',
+      latest: '2.4.0',
+      notes: ['Crisper buzzer for group buzzes', 'Faster pairing', 'Better battery life'],
+    },
   },
 };
 
@@ -113,4 +125,11 @@ export const ACTION_LABEL: Record<DeviceAction, string> = {
   amigo: 'Find my Amigo',
   gestures: 'Gestures',
   lost: 'Lost',
+  update: 'Software update',
 };
+
+/** The tracker's current software version. */
+export const firmwareOf = (d: { product: ProductKind; firmware?: string }) => d.firmware ?? PRODUCTS[d.product].firmware.shipped;
+
+/** True when a newer software release is available for this tracker. */
+export const needsUpdate = (d: { product: ProductKind; firmware?: string }) => firmwareOf(d) !== PRODUCTS[d.product].firmware.latest;

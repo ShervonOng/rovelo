@@ -14,7 +14,8 @@ export type Route =
   | { name: 'setup'; product: ProductKind }
   | { name: 'searching'; product: ProductKind }
   | { name: 'paired'; deviceId: string }
-  | { name: 'tracking'; deviceId: string };
+  | { name: 'tracking'; deviceId: string }
+  | { name: 'updates' };
 
 export type RouteName = Route['name'];
 

@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Bell, BellRing, CircleHelp, RefreshCw, Ruler, ShieldCheck, Vibrate } from 'lucide-react';
-import { Pill } from '@/components/ui/Pill';
-import { SoftwareUpdateSheet } from './SoftwareUpdateSheet';
+import { Bell, BellRing, CircleHelp, RefreshCw, Ruler, ShieldCheck } from 'lucide-react';
+import { useNav } from '@/app/navigation/navigator';
+import { needsUpdate } from '@/features/devices/catalog';
+import { plural } from '@/lib/format';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Row, RowGroup, Toggle } from '@/components/ui/Form';
@@ -40,14 +40,27 @@ function Segmented({ value, onChange }: { value: Settings['units']; onChange: (v
   );
 }
 
+/** Terracotta circle with a count — "this many need attention". */
+function CountBadge({ n }: { n: number }) {
+  return (
+    <span
+      aria-label={`${n} to update`}
+      style={{ minWidth: 26, height: 26, padding: '0 8px', borderRadius: 13, display: 'grid', placeItems: 'center', background: color.accent, color: color.onAccent, fontWeight: 700, fontSize: 13, flexShrink: 0 }}
+    >
+      {n}
+    </span>
+  );
+}
+
 /** Settings grouped into chunks of ≤ 3 rows (Miller's law). */
 export function SettingsScreen() {
   const vp = useAppViewport();
   const settings = useApp((s) => s.settings);
   const set = useApp((s) => s.updateSettings);
   const appVersion = useApp((s) => s.appVersion);
-  const availableVersion = useApp((s) => s.availableVersion);
-  const [updateOpen, setUpdateOpen] = useState(false);
+  const devices = useApp((s) => s.devices);
+  const push = useNav((s) => s.push);
+  const updates = devices.filter(needsUpdate).length;
 
   return (
     <Screen withTabBar>
@@ -65,7 +78,6 @@ export function SettingsScreen() {
           />
         </RowGroup>
         <RowGroup title="Experience">
-          <Row icon={<Vibrate size={18} />} label="Buzzing" control={<Toggle label="Buzzing" on={settings.haptics} onChange={(v) => set({ haptics: v })} />} />
           <Row icon={<Ruler size={18} />} label="Distance units" control={<Segmented value={settings.units} onChange={(v) => set({ units: v })} />} />
         </RowGroup>
         <RowGroup title="Support">
@@ -73,17 +85,16 @@ export function SettingsScreen() {
           <Row icon={<ShieldCheck size={18} />} label="Privacy" onClick={() => toast('Privacy settings open here')} />
           <Row
             icon={<RefreshCw size={18} />}
-            label="Software update"
-            onClick={() => setUpdateOpen(true)}
-            control={availableVersion ? <Pill tone="away">Update available</Pill> : undefined}
-            value={availableVersion ? undefined : 'Up to date'}
+            label="Device updates"
+            detail={updates ? `${plural(updates, 'device')} ${updates === 1 ? 'needs' : 'need'} updating` : devices.length ? 'All devices up to date' : 'No devices yet'}
+            onClick={() => push({ name: 'updates' })}
+            control={updates ? <CountBadge n={updates} /> : undefined}
           />
         </RowGroup>
         <Text variant="caption" color={color.textMuted} align="center">
-          Rovelo {appVersion}{availableVersion ? '' : ' · Up to date'}
+          Rovelo {appVersion}
         </Text>
       </div>
-      <SoftwareUpdateSheet open={updateOpen} onClose={() => setUpdateOpen(false)} />
     </Screen>
   );
 }

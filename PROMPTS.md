@@ -344,3 +344,9 @@ For Quicpin And Nabi Product pages, the border colors on top and bottom are also
 ## 32 · Bar colour still out of sync — 3 Dec 2026, 15:35
 
 Some pages are still not correctly synced in the border color. It's like the previous prompt was not executed
+
+---
+
+## 33 · Device updates, closable reminder, admin/member split — 3 Dec 2026
+
+1. Change My devices to "Your devices,…." 2. For the notification bar when things are left behind, add a ability to close it. 3. In Profile page>Amigos setting> when i promote someone to admin, the line divider should separate admins and members. 4. In settings page> Experience, remove the ability to off and on buzzing all together. 5. In the settings page, Purpose of software update changed. Instead of showing the APP's software update, it shows the Devices's update. : - The button for software update becomes a notification overview of all the devices that needs to be updated. The right of the button will have a circle with number indicating how many devices need to be updated. Clicking it will go into a page that shows the devices that needs update. Clicking then on the device that needs updating then will bring you to the products page. The device update will be shown as a button tile with and indication that needs attention. 6. Clicking that button will lead you to the same interface experience you currently have for software update. Just that change it accordingly if it's for Nabi and for Quicpin, no longer rovelo. 7. For Quicpin and Nabi there will be a new button tile that is for updating device. If software is updated, then it will show you're up to date.

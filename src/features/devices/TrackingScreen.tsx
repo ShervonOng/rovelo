@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { AnimatePresence, motion as m } from 'motion/react';
-import { ChevronUp, Hand, MapPin, MapPinOff, Navigation, Share2, Users, Volume2, VolumeX } from 'lucide-react';
+import { ChevronUp, CircleCheck, Hand, MapPin, MapPinOff, Navigation, RefreshCw, Share2, Users, Volume2, VolumeX } from 'lucide-react';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
@@ -17,16 +17,17 @@ import { services } from '@/services';
 import { haptic } from '@/lib/haptics';
 import { closeness, formatDistance, formatLastSeen, PROXIMITY_COPY, proximityOf } from '@/lib/format';
 import { AmigoSheet } from '@/features/amigos/AmigoSheet';
-import { ACTION_LABEL, PRODUCTS } from './catalog';
+import { ACTION_LABEL, PRODUCTS, needsUpdate } from './catalog';
 import { ProductArt } from './components/ProductArt';
 import { ProximityRings } from './components/ProximityRings';
 import { ShareSheet } from './sheets/ShareSheet';
 import { GesturesSheet } from './sheets/GesturesSheet';
 import { MoreSettingsSheet } from './sheets/MoreSettingsSheet';
 import { LostSheet } from './sheets/LostSheet';
+import { DeviceUpdateSheet } from './sheets/DeviceUpdateSheet';
 import type { DeviceAction } from './types';
 
-type SheetKey = 'share' | 'amigo' | 'gestures' | 'lost' | 'more' | null;
+type SheetKey = 'share' | 'amigo' | 'gestures' | 'lost' | 'update' | 'more' | null;
 
 const ICONS: Record<DeviceAction, ComponentType<{ size?: number; strokeWidth?: number }>> = {
   directions: Navigation,
@@ -35,6 +36,7 @@ const ICONS: Record<DeviceAction, ComponentType<{ size?: number; strokeWidth?: n
   amigo: Users,
   gestures: Hand,
   lost: MapPinOff,
+  update: RefreshCw,
 };
 
 /**
@@ -87,6 +89,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
   if (!device) return null;
 
   const spec = PRODUCTS[device.product];
+  const updateDue = needsUpdate(device);
   const near = device.connected ? closeness(device.distanceM) : 0.05;
   const prox = proximityOf(device.distanceM);
   const stage = Math.max(170, Math.min(vp.width - vp.gutter * 2, vp.height * (vp.compactHeight ? 0.24 : 0.3), 340));
@@ -107,6 +110,9 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
         break;
       case 'amigo':
         setSheet('amigo');
+        break;
+      case 'update':
+        setSheet('update');
         break;
       case 'lost':
         setSheet('lost');
@@ -215,7 +221,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
       {/* Actions — the board's 2×2 grid */}
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${spec.actions.length > 2 && vp.wide ? 3 : 2}, minmax(0, 1fr))`, gap: space.sm, marginTop: space.sm }}>
         {spec.actions.map((a) => {
-          const Icon = a === 'sound' && sound ? VolumeX : ICONS[a];
+          const Icon = a === 'update' && !updateDue ? CircleCheck : a === 'sound' && sound ? VolumeX : ICONS[a];
           const active = (a === 'directions' && approaching) || (a === 'sound' && sound) || (a === 'share' && device.sharing) || (a === 'lost' && !!device.lost);
           return (
             <Glass
@@ -229,11 +235,23 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
                 color: active ? color.onAccent : color.text,
               }}
             >
+              {a === 'update' && updateDue ? (
+                // needs attention
+                <span
+                  aria-hidden
+                  style={{ position: 'absolute', top: space.sm, right: space.sm, width: 10, height: 10, borderRadius: 5, background: color.accent, boxShadow: '0 0 0 3px rgba(255,248,242,0.9)' }}
+                />
+              ) : null}
               <div style={{ display: 'flex', flexDirection: 'column', gap: space.sm, height: '100%' }}>
                 <Icon size={22} strokeWidth={1.7} />
                 <Text variant="label" color={active ? color.onAccent : color.text}>
                   {actionLabel(a)}
                 </Text>
+                {a === 'update' ? (
+                  <Text variant="caption" color={updateDue ? color.accent : color.textMuted} style={{ marginTop: -space.xs }}>
+                    {updateDue ? 'Update available' : 'You’re up to date'}
+                  </Text>
+                ) : null}
               </div>
             </Glass>
           );
@@ -254,6 +272,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
       <ShareSheet device={device} open={sheet === 'share'} onClose={() => setSheet(null)} />
       <AmigoSheet device={device} open={sheet === 'amigo'} onClose={() => setSheet(null)} />
       {device.gestures ? <GesturesSheet device={device} open={sheet === 'gestures'} onClose={() => setSheet(null)} /> : null}
+      <DeviceUpdateSheet device={device} open={sheet === 'update'} onClose={() => setSheet(null)} />
       <LostSheet device={device} open={sheet === 'lost'} onClose={() => setSheet(null)} />
       <MoreSettingsSheet device={device} open={sheet === 'more'} onClose={() => setSheet(null)} onRemoved={() => home('home')} />
     </Screen>

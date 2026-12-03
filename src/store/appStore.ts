@@ -48,6 +48,12 @@ interface AppState {
   cancelInvite: (deviceId: string, inviteId: string) => void;
   addAmigoToDevice: (deviceId: string, amigoId: string) => void;
   setLost: (deviceId: string, lost: LostMode | null) => void;
+  /** Install the latest tracker software on a device. */
+  updateFirmware: (deviceId: string) => void;
+
+  /** Left-behind reminders the user closed (tracker ids); cleared when the tracker is back in range. */
+  dismissedAlerts: string[];
+  dismissAlert: (deviceId: string) => void;
 
   // software update (simulated)
   appVersion: string;
@@ -108,6 +114,7 @@ function sampleDevices(): Device[] {
     },
     {
       id: 'd-7731',
+      firmware: PRODUCTS.quicpin.firmware.latest,
       place: randomPlace(),
       code: '7731',
       product: 'quicpin',
@@ -165,7 +172,11 @@ export const useApp = create<AppState>()(
         return device;
       },
       updateDevice: (id, patch) =>
-        set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
+        set((s) => ({
+          devices: s.devices.map((d) => (d.id === id ? { ...d, ...patch } : d)),
+          // back in range → its reminder can show again next time it's left behind
+          dismissedAlerts: patch.connected ? s.dismissedAlerts.filter((x) => x !== id) : s.dismissedAlerts,
+        })),
       setGestures: (id, gestures) =>
         set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, gestures } : d)) })),
       createGroup: (name, buzz) => {
@@ -212,10 +223,16 @@ export const useApp = create<AppState>()(
             d.id === deviceId && !(d.amigoIds ?? []).includes(amigoId) ? { ...d, amigoIds: [...(d.amigoIds ?? []), amigoId] } : d,
           ),
         })),
+      updateFirmware: (deviceId) =>
+        set((s) => ({
+          devices: s.devices.map((d) => (d.id === deviceId ? { ...d, firmware: PRODUCTS[d.product].firmware.latest } : d)),
+        })),
       setLost: (deviceId, lost) =>
         set((s) => ({ devices: s.devices.map((d) => (d.id === deviceId ? { ...d, lost: lost ?? undefined } : d)) })),
       removeDevice: (id) => set((s) => ({ devices: s.devices.filter((d) => d.id !== id) })),
 
+      dismissedAlerts: [],
+      dismissAlert: (deviceId) => set((s) => ({ dismissedAlerts: [...new Set([...s.dismissedAlerts, deviceId])] })),
       appVersion: '0.1.0',
       availableVersion: '0.2.0',
       installUpdate: () => set((s) => ({ appVersion: s.availableVersion ?? s.appVersion, availableVersion: null })),

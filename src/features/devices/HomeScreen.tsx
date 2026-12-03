@@ -1,8 +1,8 @@
-import { BellRing } from 'lucide-react';
+import { BellRing, X } from 'lucide-react';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
-import { color, space } from '@/design/tokens';
+import { color, space, touch } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { useNav } from '@/app/navigation/navigator';
 import { useApp } from '@/store/appStore';
@@ -14,7 +14,7 @@ function greeting(now = new Date()) {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
 }
 
-/** "My devices, at a glance" — the hub. */
+/** "Your devices, at a glance" — the hub. */
 export function HomeScreen() {
   const vp = useAppViewport();
   const push = useNav((s) => s.push);
@@ -23,7 +23,10 @@ export function HomeScreen() {
 
   const tileW = (vp.contentWidth - vp.gutter * 2 - space.sm * (vp.columns - 1)) / vp.columns;
   const connected = devices.filter((d) => d.connected).length;
+  const dismissed = useApp((s) => s.dismissedAlerts);
+  const dismissAlert = useApp((s) => s.dismissAlert);
   const away = devices.filter((d) => !d.connected);
+  const reminder = away.find((d) => !dismissed.includes(d.id));
   const summary = devices.length
     ? `${connected} connected${away.length ? ` · ${away.length} out of range` : ''}`
     : 'Add your first tracker to get started';
@@ -35,7 +38,7 @@ export function HomeScreen() {
           {greeting()}, {user?.name.split(' ')[0]}
         </Text>
         <Text variant="display" style={{ marginTop: space.xs }}>
-          My devices,
+          Your devices,
           <br />
           <span style={{ fontStyle: 'italic' }}>at a glance</span>
         </Text>
@@ -45,25 +48,30 @@ export function HomeScreen() {
       </div>
 
       {/* One thoughtful reminder at most — never a list of alerts. */}
-      {away[0] ? (
-        <Glass
-          tone="raised"
-          onClick={() => push({ name: 'tracking', deviceId: away[0]!.id })}
-          ariaLabel={`${away[0].name} may have been left behind`}
-          style={{ padding: space.md, marginBottom: space.lg }}
-        >
-          <div style={{ display: 'flex', gap: space.sm, alignItems: 'center' }}>
-            <span style={{ width: 40, height: 40, borderRadius: 20, display: 'grid', placeItems: 'center', background: color.accent, color: color.onAccent, flexShrink: 0 }}>
-              <BellRing size={18} />
-            </span>
-            <div style={{ minWidth: 0 }}>
-              <Text variant="label">Left {away[0].name.toLowerCase()} behind?</Text>
-              <Text variant="caption" color={color.textMuted}>
-                Last seen {formatLastSeen(away[0].lastSeenAt)} · tap to find it
-              </Text>
+      {reminder ? (
+        <div style={{ position: 'relative', marginBottom: space.lg }}>
+          <Glass tone="raised" onClick={() => push({ name: 'tracking', deviceId: reminder.id })} ariaLabel={`${reminder.name} may have been left behind`} style={{ padding: space.md, paddingRight: touch.min + space.xs }}>
+            <div style={{ display: 'flex', gap: space.sm, alignItems: 'center' }}>
+              <span style={{ width: 40, height: 40, borderRadius: 20, display: 'grid', placeItems: 'center', background: color.accent, color: color.onAccent, flexShrink: 0 }}>
+                <BellRing size={18} />
+              </span>
+              <div style={{ minWidth: 0 }}>
+                <Text variant="label">Left {reminder.name.toLowerCase()} behind?</Text>
+                <Text variant="caption" color={color.textMuted}>
+                  Last seen {formatLastSeen(reminder.lastSeenAt)} · tap to find it
+                </Text>
+              </div>
             </div>
-          </div>
-        </Glass>
+          </Glass>
+          <button
+            type="button"
+            aria-label="Dismiss reminder"
+            onClick={() => dismissAlert(reminder.id)}
+            style={{ position: 'absolute', top: '50%', right: space.xxs, transform: 'translateY(-50%)', width: touch.min, height: touch.min, display: 'grid', placeItems: 'center', borderRadius: touch.min / 2, color: color.textSecondary }}
+          >
+            <X size={18} />
+          </button>
+        </div>
       ) : null}
 
       {devices.length === 0 ? (
