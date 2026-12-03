@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import { safeStorage } from './storage';
 import type { Device, GestureMap, LostMode, ProductKind } from '@/features/devices/types';
 import { PRODUCTS, defaultGestures } from '@/features/devices/catalog';
-import type { Amigo, AmigoGroup } from '@/features/amigos/types';
+import { ME, type Amigo, type AmigoGroup } from '@/features/amigos/types';
 import { SAMPLE_AMIGOS, SAMPLE_GROUPS } from '@/features/amigos/sample';
 
 export interface User {
@@ -38,7 +38,12 @@ interface AppState {
   setGestures: (id: string, g: GestureMap) => void;
   sendInvite: (deviceId: string, email: string, groupId?: string) => void;
   /** Creates a group (or returns the existing one with that name) and returns its id. */
-  createGroup: (name: string) => string;
+  createGroup: (name: string, buzz?: number[]) => string;
+  renameGroup: (groupId: string, name: string) => void;
+  setGroupBuzz: (groupId: string, buzz?: number[]) => void;
+  setGroupAdmin: (groupId: string, memberId: string, admin: boolean) => void;
+  /** Removes the group; its Amigos stay as individual Amigos. */
+  deleteGroup: (groupId: string) => void;
   setAmigoGroup: (amigoId: string, groupId?: string) => void;
   cancelInvite: (deviceId: string, inviteId: string) => void;
   addAmigoToDevice: (deviceId: string, amigoId: string) => void;
@@ -163,13 +168,30 @@ export const useApp = create<AppState>()(
         set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, ...patch } : d)) })),
       setGestures: (id, gestures) =>
         set((s) => ({ devices: s.devices.map((d) => (d.id === id ? { ...d, gestures } : d)) })),
-      createGroup: (name) => {
+      createGroup: (name, buzz) => {
         const existing = get().groups.find((g) => g.name.toLowerCase() === name.trim().toLowerCase());
         if (existing) return existing.id;
         const id = `g-${Date.now().toString(36)}`;
-        set((s) => ({ groups: [...s.groups, { id, name: name.trim() }] }));
+        set((s) => ({ groups: [...s.groups, { id, name: name.trim(), buzz, adminIds: [ME] }] }));
         return id;
       },
+      renameGroup: (groupId, name) => set((s) => ({ groups: s.groups.map((g) => (g.id === groupId ? { ...g, name: name.trim() } : g)) })),
+      setGroupBuzz: (groupId, buzz) => set((s) => ({ groups: s.groups.map((g) => (g.id === groupId ? { ...g, buzz } : g)) })),
+      setGroupAdmin: (groupId, memberId, admin) =>
+        set((s) => ({
+          groups: s.groups.map((g) => {
+            if (g.id !== groupId) return g;
+            const ids = new Set(g.adminIds ?? [ME]);
+            if (admin) ids.add(memberId);
+            else ids.delete(memberId);
+            return { ...g, adminIds: [...ids] };
+          }),
+        })),
+      deleteGroup: (groupId) =>
+        set((s) => ({
+          groups: s.groups.filter((g) => g.id !== groupId),
+          amigos: s.amigos.map((a) => (a.groupId === groupId ? { ...a, groupId: undefined } : a)),
+        })),
       setAmigoGroup: (amigoId, groupId) =>
         set((s) => ({ amigos: s.amigos.map((a) => (a.id === amigoId ? { ...a, groupId } : a)) })),
       sendInvite: (deviceId, email, groupId) =>

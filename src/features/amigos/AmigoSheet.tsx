@@ -4,12 +4,14 @@ import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { QrCode } from '@/components/ui/QrCode';
-import { Row, RowGroup, Segmented, Select, TextField } from '@/components/ui/Form';
+import { Row, RowGroup, Segmented, TextField } from '@/components/ui/Form';
+import { Dropdown } from '@/components/ui/Dropdown';
+import { BuzzRecorder } from './Buzz';
 import { toast } from '@/components/ui/Toast';
 import { color, font, radius, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { useApp } from '@/store/appStore';
-import { formatDistance, initials } from '@/lib/format';
+import { formatDistance, initials, plural } from '@/lib/format';
 import { IconButton } from '@/components/ui/TopBar';
 import type { Device } from '@/features/devices/types';
 import type { Amigo } from './types';
@@ -17,6 +19,7 @@ import type { Amigo } from './types';
 export function AmigoAvatar({ amigo, size = 40 }: { amigo: Amigo; size?: number }) {
   return (
     <span
+      aria-hidden
       style={{
         width: size,
         height: size,
@@ -170,6 +173,7 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
   const [mode, setMode] = useState<GroupMode>(groups.length ? 'existing' : 'none');
   const [groupId, setGroupId] = useState(groups[0]?.id ?? '');
   const [newGroup, setNewGroup] = useState('');
+  const [newBuzz, setNewBuzz] = useState<number[] | undefined>();
   const [groupError, setGroupError] = useState<string>();
 
   /** Resolves the chosen group (creating a new one if needed). `false` = not ready yet. */
@@ -180,7 +184,7 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
       setGroupError('Name your new group first');
       return false;
     }
-    return createGroup(newGroup);
+    return createGroup(newGroup, newBuzz);
   };
 
   // Mockup only: tapping the QR code simulates a friend scanning it, so the
@@ -233,21 +237,39 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
           ]}
         />
         {mode === 'existing' ? (
-          <Select label="Group" hideLabel value={groupId} onChange={setGroupId} options={groups.map((g) => ({ value: g.id, label: g.name }))} />
-        ) : mode === 'new' ? (
-          <TextField
-            label="New group name"
-            hideLabel
-            value={newGroup}
-            onChange={(v) => (setNewGroup(v), setGroupError(undefined))}
-            placeholder="Name your group, e.g. Weekend hikers"
-            error={groupError}
+          <Dropdown
+            label="Group"
+            value={groupId}
+            onChange={setGroupId}
+            options={groups.map((g) => {
+              const n = amigos.filter((a) => a.groupId === g.id).length;
+              return { value: g.id, label: g.name, detail: plural(n, 'Amigo') };
+            })}
           />
-        ) : (
+        ) : null}
+        {mode === 'new' ? (
+          <>
+            <TextField
+              label="New group name"
+              hideLabel
+              value={newGroup}
+              onChange={(v) => (setNewGroup(v), setGroupError(undefined))}
+              placeholder="Name your group, e.g. Weekend hikers"
+              error={groupError}
+            />
+            <div style={{ display: 'flex', flexDirection: 'column', gap: space.xs, marginTop: space.xs }}>
+              <Text variant="caption" color={color.textSecondary} style={{ paddingLeft: space.xxs }}>
+                Unique buzz <span style={{ color: color.textMuted }}>· optional</span>
+              </Text>
+              <BuzzRecorder value={newBuzz} onChange={setNewBuzz} />
+            </div>
+          </>
+        ) : null}
+        {mode === 'none' ? (
           <Text variant="caption" color={color.textMuted} style={{ paddingLeft: space.xxs }}>
             They’ll be added as an individual Amigo.
           </Text>
-        )}
+        ) : null}
         {!groups.length && mode !== 'new' ? (
           <Text variant="caption" color={color.textMuted} style={{ paddingLeft: space.xxs }}>
             No groups yet — choose “New group” to start one.

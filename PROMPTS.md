@@ -250,3 +250,23 @@ The first read should be a option of either adding to an existing amigo group or
 Then after the scan to connect and the or invite by email will show.
 
 I also want to add a feature where users can create their own unique buzzer tone for their friend groups. Propose how that can be added in.
+
+---
+
+## 23 · Group settings, unique buzz, brand dropdown — 3 Dec 2026, 14:35
+
+Nabi has a buzzer, that is monotone, no changes in pitch.
+
+1. The group page settings can be found in the amigo in the users profile.
+
+* Users can change the group name
+* Can change the unique buzz
+* Can manage amigos
+* Can delete group(Only administrators)
+* Can assign new admins(who then have power to edit, add or delete)
+
+2. The Unqiue buzz can be created by tapping on the screen and the phone would also buzz in feedback, Users can play back, delete or redo.
+
+- This feature should be assimilated to the Find my Amigo creation tab or in the Amigo tab management in the profile.
+
+3. Right now the drop down for the existing groups looks off brand. Follow the brand colors.

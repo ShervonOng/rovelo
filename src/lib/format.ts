@@ -37,6 +37,9 @@ export function formatLastSeen(ts: number, now = Date.now()): string {
   return new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
 
+/** "1 Amigo", "3 Amigos" */
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 export function initials(name: string): string {
   return name
     .split(/\s+/)

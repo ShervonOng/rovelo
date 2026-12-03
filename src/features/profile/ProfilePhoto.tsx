@@ -37,6 +37,7 @@ export function Avatar({ user, size = 72, onClick, badge }: { user: User; size?:
   );
   const body = (
     <span
+      aria-hidden={onClick ? undefined : true}
       style={{
         position: 'relative',
         width: size,

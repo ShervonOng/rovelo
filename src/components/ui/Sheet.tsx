@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion as m } from 'motion/react';
+import { AnimatePresence, motion as m, useDragControls } from 'motion/react';
 import { color, radius, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { Text } from './Text';
@@ -28,6 +28,8 @@ interface SheetProps {
 export function Sheet({ open, onClose, title, subtitle, onBack, children }: SheetProps) {
   const host = useContext(OverlayContext);
   const vp = useAppViewport();
+  // Drag-to-dismiss starts only from the handle, so content (record pads, sliders) gets its own pointer events.
+  const dragControls = useDragControls();
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -57,6 +59,8 @@ export function Sheet({ open, onClose, title, subtitle, onBack, children }: Shee
             exit={{ y: '100%' }}
             transition={{ type: 'spring', stiffness: 420, damping: 40 }}
             drag="y"
+            dragListener={false}
+            dragControls={dragControls}
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0, bottom: 0.6 }}
             onDragEnd={(_, info) => {
@@ -76,12 +80,11 @@ export function Sheet({ open, onClose, title, subtitle, onBack, children }: Shee
               boxShadow: `0 -1px 0 ${color.hairline}, 0 -20px 60px rgba(0,0,0,0.35)`,
             }}
           >
-            <div style={{ display: 'grid', placeItems: 'center', height: 28, cursor: 'grab', touchAction: 'none' }}>
+            <div onPointerDown={(e) => dragControls.start(e)} style={{ display: 'grid', placeItems: 'center', height: 28, cursor: 'grab', touchAction: 'none' }}>
               <span style={{ width: 40, height: 5, borderRadius: 3, background: color.hairlineStrong }} />
             </div>
             <div
               className="rv-scroll"
-              onPointerDownCapture={(e) => e.stopPropagation()}
               style={{
                 overflowY: 'auto',
                 overflowX: 'hidden',

@@ -1,8 +1,9 @@
 import type { Amigo, AmigoGroup } from './types';
 
 export const SAMPLE_GROUPS: AmigoGroup[] = [
-  { id: 'g-family', name: 'Family' },
-  { id: 'g-run', name: 'Running club' },
+  { id: 'g-family', name: 'Family', buzz: [140, 90, 140], adminIds: ['me'] },
+  // You're a member but not an admin here — shows the read-only view.
+  { id: 'g-run', name: 'Running club', buzz: [380, 160, 90, 90, 90, 90, 90], adminIds: ['a2'] },
 ];
 
 export const SAMPLE_AMIGOS: Amigo[] = [
