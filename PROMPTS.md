@@ -513,3 +513,9 @@ The next page lets refine for all 3 with the same intention
 
 2. But pull the relavant illustration from the previous page and place the illustration under the entertainment, without the box border. but keep a gradiented "floor" in the illustration.
 3. Then the actions keep the same but below the illustration
+
+---
+
+## 51 · More breathing room on category pages — 11 Dec 2026, 15:48
+
+For the pages we just updated. the gap between the headers and illustration, illustration and the actions section feels too tight. Double the gap distance.

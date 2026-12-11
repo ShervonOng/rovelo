@@ -97,6 +97,10 @@ export function GesturesSheet({ device, open, onClose }: { device: Device; open:
  * The category's doodle scene, carried over from its tile — no box, just the
  * soft glow behind it and a gradient "floor" the characters stand on.
  */
+// added on top of the sheet header's own 24px bottom margin (they collapse, hence the sum)
+const SCENE_GAP_TOP = space.lg + 20;
+const SCENE_GAP_BOTTOM = 40;
+
 function CategoryScene({ kind }: { kind: GestureCategory }) {
   const W = 300; // art width; height follows the 300 × 170 viewBox
   const H = (W * 170) / 300;
@@ -106,7 +110,8 @@ function CategoryScene({ kind }: { kind: GestureCategory }) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      style={{ position: 'relative', height: H + space.lg, marginBottom: space.lg }}
+      // header → scene 40px, scene → gestures 80px (doubled from 20 / 40)
+      style={{ position: 'relative', height: H + space.lg, marginTop: SCENE_GAP_TOP, marginBottom: space.lg + SCENE_GAP_BOTTOM }}
     >
       {/* floor: starts at the scene's ground line and fades out */}
       <span
