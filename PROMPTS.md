@@ -426,3 +426,9 @@ Some revision needed.
 * Add a Amigo page. 
 * Within the page i can manage my amigos, add new amigos, change my buzz tone for each group.
 * There is also a new feature/ behaviour. Where if there is more than one Nabi, I will have have to designate which Nabi is used for Find my Amigo. You can only have one designated Nabi at all time.
+
+---
+
+## 42 · Tab pill spacing — 11 Dec 2026, 13:04
+
+For the navigation bar, when the page is selected, the pill doesnt look long enough. Feels uncomfortable when the words are so close to the edges. It's the same for settings pill as well. Make the spacing for the words inside and to the edges of the pill consistent with the 4 pages when selected.

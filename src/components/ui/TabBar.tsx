@@ -1,11 +1,14 @@
 import { Home, Settings2, UserRound, Users } from 'lucide-react';
 import type { ComponentType } from 'react';
+import { motion as m } from 'motion/react';
 import { color, font, radius, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import type { Tab } from '@/app/navigation/routes';
 import { haptic } from '@/lib/haptics';
 
 export const TAB_BAR_HEIGHT = 64;
+/** Space between the selected pill's edges and its icon/label — the same on every tab. */
+const PILL_PAD_X = 20;
 
 const TABS: { key: Tab; label: string; Icon: ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
   { key: 'home', label: 'Home', Icon: Home },
@@ -52,8 +55,10 @@ export function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) =
         {TABS.map(({ key, label, Icon }) => {
           const on = key === active;
           return (
-            <button
+            <m.button
               key={key}
+              layout
+              transition={{ layout: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }}
               role="tab"
               aria-selected={on}
               onClick={() => {
@@ -61,7 +66,12 @@ export function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) =
                 onChange(key);
               }}
               style={{
-                flex: 1,
+                // Selected pill hugs its label with the same padding on every tab;
+                // the icon-only tabs share whatever space is left.
+                flex: on ? '0 0 auto' : '1 1 0',
+                padding: on ? `0 ${PILL_PAD_X}px` : 0,
+                minWidth: 48,
+                whiteSpace: 'nowrap',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -77,7 +87,7 @@ export function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) =
             >
               <Icon size={20} strokeWidth={on ? 2 : 1.6} />
               {on ? label : <span style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>{label}</span>}
-            </button>
+            </m.button>
           );
         })}
       </div>
