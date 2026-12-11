@@ -438,3 +438,11 @@ For the navigation bar, when the page is selected, the pill doesnt look long eno
 ## 43 · Confirm password — 11 Dec 2026, 13:22
 
 For the Set up page. can you create another confirm password below the current password fill in?
+
+---
+
+## 44 · Gestures as large illustrated tiles — 11 Dec 2026, 14:43
+
+For Gestures lets make the page larger, perhaps, with the intention of giving more prominence. Each "entertainment" "Social Media" and "Productivity" has it's own tile. Find the attached for how i imagine it could be.
+
+The attached is a draft. Ensure that it aligns with our overall app theme.

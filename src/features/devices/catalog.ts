@@ -64,6 +64,8 @@ export interface GestureCategorySpec {
   key: GestureCategory;
   label: string;
   detail: string;
+  /** Apps the gestures work with — shown as small monograms on the category tile. */
+  apps: { name: string; short: string }[];
   /** Recommended functions per gesture — first entry is the default. ≤ 4 each. */
   options: Record<GestureTrigger, string[]>;
 }
@@ -73,6 +75,11 @@ export const GESTURE_CATEGORIES: GestureCategorySpec[] = [
     key: 'entertainment',
     label: 'Entertainment',
     detail: 'Video and music',
+    apps: [
+      { name: 'YouTube', short: 'YT' },
+      { name: 'Netflix', short: 'NF' },
+      { name: 'Spotify', short: 'SP' },
+    ],
     options: {
       tap: ['Play / pause', 'Like this song', 'Mute', 'Do nothing'],
       doubleTap: ['Next track', 'Skip forward 10 s', 'Do nothing'],
@@ -85,6 +92,11 @@ export const GESTURE_CATEGORIES: GestureCategorySpec[] = [
     key: 'social',
     label: 'Social media',
     detail: 'Posts, stories and photos',
+    apps: [
+      { name: 'Instagram', short: 'IG' },
+      { name: 'TikTok', short: 'TT' },
+      { name: 'Facebook', short: 'FB' },
+    ],
     options: {
       tap: ['Like post', 'Pause / play video', 'Do nothing'],
       doubleTap: ['Save post', 'Share post', 'Do nothing'],
@@ -97,6 +109,11 @@ export const GESTURE_CATEGORIES: GestureCategorySpec[] = [
     key: 'productivity',
     label: 'Productivity',
     detail: 'Slides and work',
+    apps: [
+      { name: 'PowerPoint', short: 'PP' },
+      { name: 'Keynote', short: 'KN' },
+      { name: 'Google Slides', short: 'GS' },
+    ],
     options: {
       tap: ['Next slide', 'Start / stop timer', 'Do nothing'],
       doubleTap: ['Previous slide', 'Laser pointer', 'Do nothing'],

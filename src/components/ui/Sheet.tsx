@@ -5,7 +5,7 @@ import { color, radius, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { Text } from './Text';
 import { IconButton } from './TopBar';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, X } from 'lucide-react';
 
 /** Overlay layer inside the phone, so sheets never escape the device frame. */
 export const OverlayContext = createContext<HTMLElement | null>(null);
@@ -17,6 +17,8 @@ interface SheetProps {
   subtitle?: string;
   /** Shows a back arrow beside the title for multi-level sheets. */
   onBack?: () => void;
+  /** 'tall' fills the screen up to the status bar and shows a close button — for content that deserves prominence. */
+  size?: 'auto' | 'tall';
   children: ReactNode;
 }
 
@@ -25,7 +27,8 @@ interface SheetProps {
  * disclosure keeps the main screen to ≤ 4 choices (Hick's law).
  * Drag the handle down or tap the scrim to dismiss.
  */
-export function Sheet({ open, onClose, title, subtitle, onBack, children }: SheetProps) {
+export function Sheet({ open, onClose, title, subtitle, onBack, size = 'auto', children }: SheetProps) {
+  const tall = size === 'tall';
   const host = useContext(OverlayContext);
   const vp = useAppViewport();
   // Drag-to-dismiss starts only from the handle, so content (record pads, sliders) gets its own pointer events.
@@ -71,7 +74,8 @@ export function Sheet({ open, onClose, title, subtitle, onBack, children }: Shee
               left: 0,
               right: 0,
               bottom: 0,
-              maxHeight: '86%',
+              maxHeight: tall ? undefined : '86%',
+              top: tall ? vp.insets.top + space.xs : undefined,
               display: 'flex',
               flexDirection: 'column',
               background: color.sheet,
@@ -100,7 +104,7 @@ export function Sheet({ open, onClose, title, subtitle, onBack, children }: Shee
                     <ChevronLeft size={22} strokeWidth={1.75} />
                   </IconButton>
                 ) : null}
-                <div style={{ minWidth: 0 }}>
+                <div style={{ minWidth: 0, flex: 1 }}>
                   <Text variant="title">{title}</Text>
                   {subtitle ? (
                     <Text variant="caption" color={color.textMuted} style={{ marginTop: space.xxs }}>
@@ -108,6 +112,11 @@ export function Sheet({ open, onClose, title, subtitle, onBack, children }: Shee
                     </Text>
                   ) : null}
                 </div>
+                {tall ? (
+                  <IconButton label="Close" onClick={onClose}>
+                    <X size={20} strokeWidth={1.75} />
+                  </IconButton>
+                ) : null}
               </div>
               {children}
             </div>
