@@ -3,8 +3,8 @@ import { persist } from 'zustand/middleware';
 import { safeStorage } from './storage';
 import type { Device, GestureMap, ProductKind } from '@/features/devices/types';
 import { PRODUCTS, defaultGestures } from '@/features/devices/catalog';
-import { ME, type Amigo, type AmigoGroup } from '@/features/amigos/types';
-import { SAMPLE_AMIGOS, SAMPLE_GROUPS } from '@/features/amigos/sample';
+import { ME, type Amigo, type AmigoGroup, type AmigoRequest } from '@/features/amigos/types';
+import { SAMPLE_AMIGOS, SAMPLE_GROUPS, sampleRequests } from '@/features/amigos/sample';
 
 export interface User {
   name: string;
@@ -26,6 +26,8 @@ interface AppState {
   devices: Device[];
   amigos: Amigo[];
   groups: AmigoGroup[];
+  /** People asking you to share — answered with acceptRequest / declineRequest. */
+  requests: AmigoRequest[];
   settings: Settings;
   /** The Nabi used for Find my Amigo. Exactly one when you own any Nabi — see `amigoNabiOf`. */
   amigoNabiId: string | null;
@@ -49,6 +51,8 @@ interface AppState {
   deleteGroup: (groupId: string) => void;
   setAmigoGroup: (amigoId: string, groupId?: string) => void;
   cancelInvite: (deviceId: string, inviteId: string) => void;
+  acceptRequest: (requestId: string) => void;
+  declineRequest: (requestId: string) => void;
   addAmigoToDevice: (deviceId: string, amigoId: string) => void;
   removeAmigoFromDevice: (deviceId: string, amigoId: string) => void;
   /** Designate which Nabi is used for Find my Amigo; its Amigos and requests move with it. */
@@ -152,6 +156,7 @@ export const useApp = create<AppState>()(
       devices: [],
       amigos: SAMPLE_AMIGOS,
       groups: [],
+      requests: [],
       settings: { notifications: true, haptics: true, autoUpdate: false, units: 'metric' },
       amigoNabiId: null,
 
@@ -162,6 +167,7 @@ export const useApp = create<AppState>()(
           // new accounts start with no groups; amigos lose sample groups so the first group is created by the user
           amigos: opts?.returning ? SAMPLE_AMIGOS : SAMPLE_AMIGOS.map((a) => ({ ...a, groupId: undefined })),
           groups: opts?.returning ? SAMPLE_GROUPS : [],
+          requests: opts?.returning ? sampleRequests() : [],
           amigoNabiId: opts?.returning ? 'd-4509' : null,
         }),
       signOut: () => set({ user: null, devices: [] }),
@@ -235,6 +241,28 @@ export const useApp = create<AppState>()(
               : d,
           ),
         })),
+      acceptRequest: (requestId) =>
+        set((s) => {
+          const r = s.requests.find((x) => x.id === requestId);
+          if (!r) return {};
+          const amigo: Amigo = {
+            id: `a-${requestId}`,
+            name: r.name,
+            relation: s.groups.find((g) => g.id === r.groupId)?.name ?? 'Amigo',
+            distanceM: 650,
+            place: 'Nearby',
+            sharing: true,
+            tint: r.tint,
+            groupId: r.groupId,
+          };
+          const nabi = amigoNabiOf(s);
+          return {
+            requests: s.requests.filter((x) => x.id !== requestId),
+            amigos: [...s.amigos, amigo],
+            devices: s.devices.map((d) => (d.id === nabi?.id ? { ...d, amigoIds: [...(d.amigoIds ?? []), amigo.id] } : d)),
+          };
+        }),
+      declineRequest: (requestId) => set((s) => ({ requests: s.requests.filter((x) => x.id !== requestId) })),
       cancelInvite: (deviceId, inviteId) =>
         set((s) => ({
           devices: s.devices.map((d) => (d.id === deviceId ? { ...d, invites: (d.invites ?? []).filter((i) => i.id !== inviteId) } : d)),
@@ -288,7 +316,7 @@ export const useApp = create<AppState>()(
 
       dismissedAlerts: [],
       dismissAlert: (deviceId) => set((s) => ({ dismissedAlerts: [...new Set([...s.dismissedAlerts, deviceId])] })),
-      resetDemo: () => set({ user: null, devices: [], amigos: SAMPLE_AMIGOS, groups: [], amigoNabiId: null }),
+      resetDemo: () => set({ user: null, devices: [], amigos: SAMPLE_AMIGOS, groups: [], requests: [], amigoNabiId: null }),
 
       toggleAmigoSharing: (id) =>
         set((s) => ({ amigos: s.amigos.map((a) => (a.id === id ? { ...a, sharing: !a.sharing } : a)) })),
@@ -298,7 +326,7 @@ export const useApp = create<AppState>()(
     {
       name: 'rovelo.v1',
       storage: safeStorage,
-      version: 6,
+      version: 7,
       // v1 stored three flat Nabi gestures; v2 stores them per category.
       // v3: trackers paired before rough locations existed get one.
       migrate: (persisted, version) => {
@@ -325,6 +353,12 @@ export const useApp = create<AppState>()(
             const { sharing: _s, lost: _l, ...rest } = d as Device & { sharing?: unknown; lost?: unknown };
             return rest;
           });
+        }
+        if (version < 7) {
+          // v7: incoming requests; Mei Lin is nearby in the demo
+          const st = s as Partial<AppState>;
+          st.requests = st.user ? sampleRequests() : [];
+          st.amigos = st.amigos?.map((a) => (a.id === 'a1' ? { ...a, distanceM: 40 } : a));
         }
         return s as AppState;
       },

@@ -525,3 +525,47 @@ For the pages we just updated. the gap between the headers and illustration, ill
 ## 52 · Close ✕ on every sheet — 11 Dec 2026, 15:56
 
 can you apply the same "x" on the top right for all relevant pull up tabs?
+
+---
+
+## 53 · Simplify the Amigos page — 11 Dec 2026, 16:12
+
+Ok let's move on to the next refinement.
+
+The Amigos page.
+
+Lets ideate on how we can better simplify this page as it's too much information.
+
+Ideate a few ideas how we can do this layout.
+
+Don't push anything to the app first
+
+---
+
+## 54 · Make adding an Amigo obvious — 11 Dec 2026, 16:20
+
+A, B and D works. But the adding of amigo seems to be lost, and not immediately recognizable
+
+---
+
+## 55 · Notifications above the tiles — 11 Dec 2026, 16:44
+
+Let's develop B2. When a amigo is near we could have a notification below above the tiles in amigo page. See attached.
+
+For notification. There are 3 types that are temporial.
+
+1. When a amigo is near
+2. When I request someone to share- is pending.
+3. When someone request for me to share- is pending.
+
+---
+
+## 56 · Interacting with the stack — 11 Dec 2026, 16:48
+
+How would you interact with the stack of notification?
+
+---
+
+## 57 · Ship it — 11 Dec 2026, 16:50
+
+Ok lets just push it first and see if it works

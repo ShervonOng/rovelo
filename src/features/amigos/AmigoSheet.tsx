@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link2, Mail, Navigation, UserMinus } from 'lucide-react';
+import { Link2, Navigation, UserMinus } from 'lucide-react';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
@@ -37,7 +37,7 @@ export function AmigoAvatar({ amigo, size = 40 }: { amigo: Amigo; size?: number 
   );
 }
 
-function sentAgo(ts: number, now = Date.now()) {
+export function sentAgo(ts: number, now = Date.now()) {
   const m = Math.round((now - ts) / 60000);
   if (m < 1) return 'Sent just now';
   if (m < 60) return `Sent ${m} min ago`;
@@ -112,43 +112,6 @@ export function AmigoDetailSheet({ amigoId, device, open, onClose }: { amigoId: 
         </div>
       )}
     </Sheet>
-  );
-}
-
-export function PendingRequests({
-  invites,
-  onCancel,
-  groupName,
-}: {
-  invites: NonNullable<Device['invites']>;
-  onCancel: (id: string, email: string) => void;
-  groupName?: (id?: string) => string | undefined;
-}) {
-  return (
-    <RowGroup title="Pending requests">
-      {invites.length ? (
-        invites.map((inv) => (
-          <Row
-            key={inv.id}
-            icon={<Mail size={18} />}
-            label={inv.email}
-            detail={[groupName?.(inv.groupId), sentAgo(inv.sentAt), 'waiting for reply'].filter(Boolean).join(' · ')}
-            control={
-              <button
-                type="button"
-                onClick={() => onCancel(inv.id, inv.email)}
-                aria-label={`Cancel request to ${inv.email}`}
-                style={{ minHeight: 40, padding: '0 14px', borderRadius: radius.pill, background: color.surface, boxShadow: `inset 0 0 0 1px ${color.hairline}`, fontWeight: 600, fontSize: 13, flexShrink: 0 }}
-              >
-                Cancel
-              </button>
-            }
-          />
-        ))
-      ) : (
-        <Row label="No pending requests" detail="Requests you send by email show up here until they’re accepted." />
-      )}
-    </RowGroup>
   );
 }
 

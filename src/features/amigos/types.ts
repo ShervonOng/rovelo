@@ -12,6 +12,19 @@ export interface Amigo {
   groupId?: string;
 }
 
+/** Someone asking to share with you on Find my Amigo — waiting for your answer. */
+export interface AmigoRequest {
+  id: string;
+  name: string;
+  tint: string;
+  /** The group they asked to join, if any. */
+  groupId?: string;
+  sentAt: number;
+}
+
+/** Within this distance an Amigo counts as "nearby" (shows a notification). */
+export const NEARBY_M = 100;
+
 /** The signed-in user, in admin / member lists. */
 export const ME = 'me';
 
