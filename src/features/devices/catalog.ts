@@ -1,3 +1,4 @@
+import type { AppLogoKey } from '@/components/brand/AppLogo';
 import type { DeviceAction, GestureCategory, GestureMap, GestureTrigger, ProductKind } from './types';
 
 
@@ -65,7 +66,7 @@ export interface GestureCategorySpec {
   label: string;
   detail: string;
   /** Apps the gestures work with — shown as small monograms on the category tile. */
-  apps: { name: string; short: string }[];
+  apps: { name: string; logo: AppLogoKey }[];
   /** Recommended functions per gesture — first entry is the default. ≤ 4 each. */
   options: Record<GestureTrigger, string[]>;
 }
@@ -76,9 +77,9 @@ export const GESTURE_CATEGORIES: GestureCategorySpec[] = [
     label: 'Entertainment',
     detail: 'Video and music',
     apps: [
-      { name: 'YouTube', short: 'YT' },
-      { name: 'Netflix', short: 'NF' },
-      { name: 'Spotify', short: 'SP' },
+      { name: 'YouTube', logo: 'youtube' },
+      { name: 'Netflix', logo: 'netflix' },
+      { name: 'Spotify', logo: 'spotify' },
     ],
     options: {
       tap: ['Play / pause', 'Like this song', 'Mute', 'Do nothing'],
@@ -93,9 +94,9 @@ export const GESTURE_CATEGORIES: GestureCategorySpec[] = [
     label: 'Social media',
     detail: 'Posts, stories and photos',
     apps: [
-      { name: 'Instagram', short: 'IG' },
-      { name: 'TikTok', short: 'TT' },
-      { name: 'Facebook', short: 'FB' },
+      { name: 'Instagram', logo: 'instagram' },
+      { name: 'TikTok', logo: 'tiktok' },
+      { name: 'Facebook', logo: 'facebook' },
     ],
     options: {
       tap: ['Like post', 'Pause / play video', 'Do nothing'],
@@ -110,9 +111,7 @@ export const GESTURE_CATEGORIES: GestureCategorySpec[] = [
     label: 'Productivity',
     detail: 'Slides and work',
     apps: [
-      { name: 'PowerPoint', short: 'PP' },
-      { name: 'Keynote', short: 'KN' },
-      { name: 'Google Slides', short: 'GS' },
+      { name: 'PowerPoint', logo: 'powerpoint' },
     ],
     options: {
       tap: ['Next slide', 'Start / stop timer', 'Do nothing'],

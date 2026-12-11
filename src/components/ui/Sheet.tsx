@@ -8,6 +8,9 @@ import { IconButton } from './TopBar';
 import { ChevronLeft, X } from 'lucide-react';
 
 /** Overlay layer inside the phone, so sheets never escape the device frame. */
+/** Centre of the tall sheet's close ✕, from the sheet's top-right corner. */
+const CLOSE_C = { top: 27, right: 23 };
+
 export const OverlayContext = createContext<HTMLElement | null>(null);
 
 interface SheetProps {
@@ -84,6 +87,17 @@ export function Sheet({ open, onClose, title, subtitle, onBack, size = 'auto', c
               boxShadow: `0 -1px 0 ${color.hairline}, 0 -20px 60px rgba(0,0,0,0.35)`,
             }}
           >
+            {tall ? (
+              // Plain ✕ tucked into the corner (centre ~23px from the right, ~27px from the top); 44px hit area
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={onClose}
+                style={{ position: 'absolute', top: CLOSE_C.top - 22, right: CLOSE_C.right - 22, width: 44, height: 44, display: 'grid', placeItems: 'center', color: color.text, zIndex: 2 }}
+              >
+                <X size={24} strokeWidth={1.75} />
+              </button>
+            ) : null}
             <div onPointerDown={(e) => dragControls.start(e)} style={{ display: 'grid', placeItems: 'center', height: 28, cursor: 'grab', touchAction: 'none' }}>
               <span style={{ width: 40, height: 5, borderRadius: 3, background: color.hairlineStrong }} />
             </div>
@@ -112,11 +126,7 @@ export function Sheet({ open, onClose, title, subtitle, onBack, size = 'auto', c
                     </Text>
                   ) : null}
                 </div>
-                {tall ? (
-                  <IconButton label="Close" onClick={onClose}>
-                    <X size={20} strokeWidth={1.75} />
-                  </IconButton>
-                ) : null}
+
               </div>
               {children}
             </div>

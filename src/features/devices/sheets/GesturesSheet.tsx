@@ -8,6 +8,7 @@ import { Glass } from '@/components/ui/Glass';
 import { Text } from '@/components/ui/Text';
 import { color, radius, space } from '@/design/tokens';
 import { GestureArt } from '../components/GestureArt';
+import { AppLogo } from '@/components/brand/AppLogo';
 import { useApp } from '@/store/appStore';
 import { GESTURE_CATEGORIES, GESTURE_TRIGGERS, withDefaultGestures } from '../catalog';
 import type { Device, GestureCategory, GestureTrigger } from '../types';
@@ -116,15 +117,16 @@ function CategoryTile({ category: c, onClick }: { category: (typeof GESTURE_CATE
               {c.detail}
             </Text>
           </div>
-          <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+          <div role="list" aria-label="Works with" style={{ display: 'flex', gap: space.xs, flexShrink: 0 }}>
             {c.apps.map((a) => (
               <span
-                key={a.short}
+                key={a.logo}
+                role="listitem"
                 title={a.name}
                 aria-label={a.name}
-                style={{ width: 34, height: 34, borderRadius: 17, display: 'grid', placeItems: 'center', background: 'rgba(20,4,4,0.45)', boxShadow: `inset 0 0 0 1px ${color.hairline}`, color: color.textSecondary, fontSize: 11, fontWeight: 700, letterSpacing: 0.3 }}
+                style={{ width: 38, height: 38, borderRadius: 19, display: 'grid', placeItems: 'center', background: 'rgba(20,4,4,0.45)', boxShadow: `inset 0 0 0 1px ${color.hairline}` }}
               >
-                {a.short}
+                <AppLogo app={a.logo} size={a.logo === 'powerpoint' ? 21 : 18} />
               </span>
             ))}
           </div>

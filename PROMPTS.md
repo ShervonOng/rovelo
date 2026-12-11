@@ -446,3 +446,16 @@ For the Set up page. can you create another confirm password below the current p
 For Gestures lets make the page larger, perhaps, with the intention of giving more prominence. Each "entertainment" "Social Media" and "Productivity" has it's own tile. Find the attached for how i imagine it could be.
 
 The attached is a draft. Ensure that it aligns with our overall app theme.
+
+---
+
+## 45 · Plain close ✕ and real app logos — 11 Dec 2026, 14:55
+
+Lets continue to work on this.
+
+1. Remove the circle around the top right x. Just the x will do and make it nearer to the corner. it feels too far away from the corner at the moment too. Maybe half the distance from now? and make it abit bigger, 20%.
+2.  The circles "YT, NF, SP" stand for Youtube, Netflix, Spotify. Replace the letters with actual logos.
+
+* also "IG, TT, FB" = Ïnstagram, TikTok, Facebook"
+* Productivity just has Powerpoint at the moment. so one circle.
+* Ensure that the colors of the logo are Standardized to white, to maintain consistency and tidyness. and ensure that the sizes of the circles and spacing are readible.
