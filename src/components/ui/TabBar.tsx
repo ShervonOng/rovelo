@@ -1,4 +1,4 @@
-import { Home, Settings2, UserRound } from 'lucide-react';
+import { Home, Settings2, UserRound, Users } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { color, font, radius, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
@@ -9,11 +9,12 @@ export const TAB_BAR_HEIGHT = 64;
 
 const TABS: { key: Tab; label: string; Icon: ComponentType<{ size?: number; strokeWidth?: number }> }[] = [
   { key: 'home', label: 'Home', Icon: Home },
+  { key: 'amigos', label: 'Amigos', Icon: Users },
   { key: 'profile', label: 'Profile', Icon: UserRound },
   { key: 'settings', label: 'Settings', Icon: Settings2 },
 ];
 
-/** Three destinations only (board: Home · Profile · Settings). Floating glass bar in the thumb zone. */
+/** Four destinations: Home · Amigos · Profile · Settings. Floating glass bar in the thumb zone. */
 export function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
   const vp = useAppViewport();
   return (

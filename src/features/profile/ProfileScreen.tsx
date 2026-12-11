@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LogOut, Plus, UserRoundPen, Users } from 'lucide-react';
+import { LogOut, UserRoundPen } from 'lucide-react';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
@@ -9,8 +9,6 @@ import { useAppViewport } from '@/design/viewport';
 import { useNav } from '@/app/navigation/navigator';
 import { useApp } from '@/store/appStore';
 import { Avatar, EditProfileSheet, ProfilePhotoSheet } from './ProfilePhoto';
-import { plural } from '@/lib/format';
-import { GroupSheet, isAdmin } from '@/features/amigos/GroupSheet';
 
 export function ProfileScreen() {
   const vp = useAppViewport();
@@ -18,15 +16,6 @@ export function ProfileScreen() {
   const { user, devices, signOut } = useApp();
   const [photoOpen, setPhotoOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const groups = useApp((s) => s.groups);
-  const amigos = useApp((s) => s.amigos);
-  // which group the sheet shows (null = create new); kept while the sheet animates closed
-  const [groupId, setGroupId] = useState<string | null>(null);
-  const [groupOpen, setGroupOpen] = useState(false);
-  const openGroup = (id: string | null) => {
-    setGroupId(id);
-    setGroupOpen(true);
-  };
   if (!user) return null;
 
   const stats = [
@@ -61,21 +50,6 @@ export function ProfileScreen() {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.xl }}>
-        <RowGroup title="Amigo groups">
-          {groups.map((g) => {
-            const n = amigos.filter((a) => a.groupId === g.id).length;
-            return (
-              <Row
-                key={g.id}
-                icon={<Users size={18} />}
-                label={g.name}
-                detail={`${plural(n, 'Amigo')}${isAdmin(g) ? ' · Admin' : ''}`}
-                onClick={() => openGroup(g.id)}
-              />
-            );
-          })}
-          <Row icon={<Plus size={18} />} label="New group" detail={groups.length ? undefined : 'Give friends a shared, unique buzz'} onClick={() => openGroup(null)} />
-        </RowGroup>
         <RowGroup title="Account">
           <Row icon={<UserRoundPen size={18} />} label="Edit profile" onClick={() => setEditOpen(true)} />
           <Row
@@ -90,7 +64,6 @@ export function ProfileScreen() {
       </div>
       <ProfilePhotoSheet open={photoOpen} onClose={() => setPhotoOpen(false)} />
       <EditProfileSheet open={editOpen} onClose={() => setEditOpen(false)} />
-      <GroupSheet groupId={groupId} open={groupOpen} onClose={() => setGroupOpen(false)} />
     </Screen>
   );
 }

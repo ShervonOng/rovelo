@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { safeStorage } from './storage';
-import type { Device, GestureMap, LostMode, ProductKind } from '@/features/devices/types';
+import type { Device, GestureMap, ProductKind } from '@/features/devices/types';
 import { PRODUCTS, defaultGestures } from '@/features/devices/catalog';
 import { ME, type Amigo, type AmigoGroup } from '@/features/amigos/types';
 import { SAMPLE_AMIGOS, SAMPLE_GROUPS } from '@/features/amigos/sample';
@@ -15,8 +15,9 @@ export interface User {
 
 export interface Settings {
   notifications: boolean;
-  leftBehindAlerts: boolean;
   haptics: boolean;
+  /** Install new tracker firmware automatically when a device is in range. */
+  autoUpdate: boolean;
   units: 'metric' | 'imperial';
 }
 
@@ -26,6 +27,8 @@ interface AppState {
   amigos: Amigo[];
   groups: AmigoGroup[];
   settings: Settings;
+  /** The Nabi used for Find my Amigo. Exactly one when you own any Nabi — see `amigoNabiOf`. */
+  amigoNabiId: string | null;
 
   // session
   signIn: (user: User, opts?: { returning?: boolean }) => void;
@@ -47,7 +50,11 @@ interface AppState {
   setAmigoGroup: (amigoId: string, groupId?: string) => void;
   cancelInvite: (deviceId: string, inviteId: string) => void;
   addAmigoToDevice: (deviceId: string, amigoId: string) => void;
-  setLost: (deviceId: string, lost: LostMode | null) => void;
+  removeAmigoFromDevice: (deviceId: string, amigoId: string) => void;
+  /** Designate which Nabi is used for Find my Amigo; its Amigos and requests move with it. */
+  setAmigoNabi: (deviceId: string) => void;
+  /** Turn automatic firmware updates on/off. Turning on updates every device in range right away. */
+  setAutoUpdate: (on: boolean) => void;
   /** Install the latest tracker software on a device. */
   updateFirmware: (deviceId: string) => void;
 
@@ -87,7 +94,6 @@ function sampleDevices(): Device[] {
       batteryPct: 100,
       lastSeenAt: minutesAgo(0),
       leftBehindAlert: true,
-      sharing: false,
       gestures: defaultGestures(),
       place: randomPlace(),
       amigoIds: ['a1', 'a2'],
@@ -105,8 +111,22 @@ function sampleDevices(): Device[] {
       batteryPct: 86,
       lastSeenAt: minutesAgo(2),
       leftBehindAlert: true,
-      sharing: false,
       addedAt: minutesAgo(60 * 24 * 12),
+    },
+    {
+      id: 'd-3326',
+      firmware: PRODUCTS.nabi.firmware.latest,
+      place: randomPlace(),
+      code: '3326',
+      product: 'nabi',
+      name: 'Backpack',
+      connected: true,
+      distanceM: 6,
+      batteryPct: 72,
+      lastSeenAt: minutesAgo(1),
+      leftBehindAlert: true,
+      gestures: defaultGestures(),
+      addedAt: minutesAgo(60 * 24 * 7),
     },
     {
       id: 'd-7731',
@@ -120,7 +140,6 @@ function sampleDevices(): Device[] {
       batteryPct: 41,
       lastSeenAt: minutesAgo(95),
       leftBehindAlert: true,
-      sharing: false,
       addedAt: minutesAgo(60 * 24 * 4),
     },
   ];
@@ -133,7 +152,8 @@ export const useApp = create<AppState>()(
       devices: [],
       amigos: SAMPLE_AMIGOS,
       groups: [],
-      settings: { notifications: true, leftBehindAlerts: true, haptics: true, units: 'metric' },
+      settings: { notifications: true, haptics: true, autoUpdate: false, units: 'metric' },
+      amigoNabiId: null,
 
       signIn: (user, opts) =>
         set({
@@ -142,6 +162,7 @@ export const useApp = create<AppState>()(
           // new accounts start with no groups; amigos lose sample groups so the first group is created by the user
           amigos: opts?.returning ? SAMPLE_AMIGOS : SAMPLE_AMIGOS.map((a) => ({ ...a, groupId: undefined })),
           groups: opts?.returning ? SAMPLE_GROUPS : [],
+          amigoNabiId: opts?.returning ? 'd-4509' : null,
         }),
       signOut: () => set({ user: null, devices: [] }),
       updateUser: (patch) => set((s) => (s.user ? { user: { ...s.user, ...patch } } : {})),
@@ -159,8 +180,8 @@ export const useApp = create<AppState>()(
           batteryPct,
           lastSeenAt: Date.now(),
           leftBehindAlert: true,
-          sharing: false,
           gestures: product === 'nabi' ? defaultGestures() : undefined,
+          ...(get().settings.autoUpdate ? { firmware: spec.firmware.latest } : {}),
           place: randomPlace(), // mock: stands in for the phone's rough location at pairing
           addedAt: Date.now(),
         };
@@ -169,7 +190,12 @@ export const useApp = create<AppState>()(
       },
       updateDevice: (id, patch) =>
         set((s) => ({
-          devices: s.devices.map((d) => (d.id === id ? { ...d, ...patch } : d)),
+          devices: s.devices.map((d) => {
+            if (d.id !== id) return d;
+            const next = { ...d, ...patch };
+            // auto-update: a tracker coming back in range picks up new firmware
+            return s.settings.autoUpdate && next.connected ? { ...next, firmware: PRODUCTS[d.product].firmware.latest } : next;
+          }),
           // back in range, or its alert switched back on → its reminder can show again
           dismissedAlerts: patch.connected || patch.leftBehindAlert ? s.dismissedAlerts.filter((x) => x !== id) : s.dismissedAlerts,
         })),
@@ -219,17 +245,50 @@ export const useApp = create<AppState>()(
             d.id === deviceId && !(d.amigoIds ?? []).includes(amigoId) ? { ...d, amigoIds: [...(d.amigoIds ?? []), amigoId] } : d,
           ),
         })),
+      removeAmigoFromDevice: (deviceId, amigoId) =>
+        set((s) => ({
+          devices: s.devices.map((d) => (d.id === deviceId ? { ...d, amigoIds: (d.amigoIds ?? []).filter((x) => x !== amigoId) } : d)),
+        })),
       updateFirmware: (deviceId) =>
         set((s) => ({
           devices: s.devices.map((d) => (d.id === deviceId ? { ...d, firmware: PRODUCTS[d.product].firmware.latest } : d)),
         })),
-      setLost: (deviceId, lost) =>
-        set((s) => ({ devices: s.devices.map((d) => (d.id === deviceId ? { ...d, lost: lost ?? undefined } : d)) })),
-      removeDevice: (id) => set((s) => ({ devices: s.devices.filter((d) => d.id !== id) })),
+      setAmigoNabi: (deviceId) =>
+        set((s) => {
+          const from = amigoNabiOf(s);
+          if (!from || from.id === deviceId) return { amigoNabiId: deviceId };
+          return {
+            amigoNabiId: deviceId,
+            devices: s.devices.map((d) =>
+              d.id === from.id
+                ? { ...d, amigoIds: [], invites: [] }
+                : d.id === deviceId
+                  ? { ...d, amigoIds: [...new Set([...(d.amigoIds ?? []), ...(from.amigoIds ?? [])])], invites: [...(d.invites ?? []), ...(from.invites ?? [])] }
+                  : d,
+            ),
+          };
+        }),
+      setAutoUpdate: (on) =>
+        set((s) => ({
+          settings: { ...s.settings, autoUpdate: on },
+          devices: on ? s.devices.map((d) => (d.connected ? { ...d, firmware: PRODUCTS[d.product].firmware.latest } : d)) : s.devices,
+        })),
+      removeDevice: (id) =>
+        set((s) => {
+          const was = amigoNabiOf(s);
+          const devices = s.devices.filter((d) => d.id !== id);
+          if (was?.id !== id) return { devices };
+          // the Find my Amigo Nabi was removed → the next Nabi takes over, Amigos included
+          const next = devices.find((d) => d.product === 'nabi');
+          return {
+            amigoNabiId: next?.id ?? null,
+            devices: devices.map((d) => (d.id === next?.id ? { ...d, amigoIds: was.amigoIds, invites: was.invites } : d)),
+          };
+        }),
 
       dismissedAlerts: [],
       dismissAlert: (deviceId) => set((s) => ({ dismissedAlerts: [...new Set([...s.dismissedAlerts, deviceId])] })),
-      resetDemo: () => set({ user: null, devices: [], amigos: SAMPLE_AMIGOS, groups: [] }),
+      resetDemo: () => set({ user: null, devices: [], amigos: SAMPLE_AMIGOS, groups: [], amigoNabiId: null }),
 
       toggleAmigoSharing: (id) =>
         set((s) => ({ amigos: s.amigos.map((a) => (a.id === id ? { ...a, sharing: !a.sharing } : a)) })),
@@ -239,7 +298,7 @@ export const useApp = create<AppState>()(
     {
       name: 'rovelo.v1',
       storage: safeStorage,
-      version: 5,
+      version: 6,
       // v1 stored three flat Nabi gestures; v2 stores them per category.
       // v3: trackers paired before rough locations existed get one.
       migrate: (persisted, version) => {
@@ -260,6 +319,13 @@ export const useApp = create<AppState>()(
           delete old.appVersion;
           delete old.availableVersion;
         }
+        if (version < 6 && s.devices) {
+          // v6: Share location and Lost mode were removed from trackers
+          s.devices = s.devices.map((d) => {
+            const { sharing: _s, lost: _l, ...rest } = d as Device & { sharing?: unknown; lost?: unknown };
+            return rest;
+          });
+        }
         return s as AppState;
       },
     },
@@ -267,3 +333,14 @@ export const useApp = create<AppState>()(
 );
 
 export const useDevice = (id: string) => useApp((s) => s.devices.find((d) => d.id === id));
+
+/**
+ * The Nabi used for Find my Amigo: the designated one, or the first Nabi you
+ * own if none is designated (so there's always exactly one while you own any).
+ */
+export function amigoNabiOf(s: Pick<AppState, 'devices' | 'amigoNabiId'>): Device | undefined {
+  const nabis = s.devices.filter((d) => d.product === 'nabi');
+  return nabis.find((d) => d.id === s.amigoNabiId) ?? nabis[0];
+}
+
+export const useAmigoNabi = () => useApp((s) => amigoNabiOf(s));

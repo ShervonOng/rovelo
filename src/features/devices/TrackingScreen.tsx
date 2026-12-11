@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { AnimatePresence, motion as m } from 'motion/react';
-import { ChevronUp, CircleCheck, Hand, MapPin, MapPinOff, Navigation, RefreshCw, Share2, Users, Volume2, VolumeX } from 'lucide-react';
+import { Hand, MapPin, Navigation, Settings2, Volume2, VolumeX } from 'lucide-react';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { Glass } from '@/components/ui/Glass';
@@ -8,7 +8,7 @@ import { TopBar } from '@/components/ui/TopBar';
 import { StatusPill } from '@/components/ui/Pill';
 import { Battery } from '@/components/ui/Battery';
 import { toast } from '@/components/ui/Toast';
-import { color, space, touch } from '@/design/tokens';
+import { color, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { useNav } from '@/app/navigation/navigator';
 import type { RouteOf } from '@/app/navigation/routes';
@@ -16,33 +16,27 @@ import { useApp, useDevice } from '@/store/appStore';
 import { services } from '@/services';
 import { haptic } from '@/lib/haptics';
 import { closeness, formatDistance, formatLastSeen, PROXIMITY_COPY, proximityOf } from '@/lib/format';
-import { AmigoSheet } from '@/features/amigos/AmigoSheet';
 import { ACTION_LABEL, PRODUCTS, needsUpdate } from './catalog';
 import { ProductArt } from './components/ProductArt';
 import { ProximityRings } from './components/ProximityRings';
-import { ShareSheet } from './sheets/ShareSheet';
 import { GesturesSheet } from './sheets/GesturesSheet';
-import { MoreSettingsSheet } from './sheets/MoreSettingsSheet';
-import { LostSheet } from './sheets/LostSheet';
+import { DeviceSettingsSheet } from './sheets/DeviceSettingsSheet';
 import { DeviceUpdateSheet } from './sheets/DeviceUpdateSheet';
 import type { DeviceAction } from './types';
 
-type SheetKey = 'share' | 'amigo' | 'gestures' | 'lost' | 'update' | 'more' | null;
+type SheetKey = 'gestures' | 'settings' | 'firmware' | null;
 
 const ICONS: Record<DeviceAction, ComponentType<{ size?: number; strokeWidth?: number }>> = {
   directions: Navigation,
-  share: Share2,
   sound: Volume2,
-  amigo: Users,
   gestures: Hand,
-  lost: MapPinOff,
-  update: RefreshCw,
+  settings: Settings2,
 };
 
 /**
  * Live tracking — the ring grows as you get closer and the whole screen warms
- * from burgundy to terracotta. Actions sit in a 2-column grid; the rest is behind
- * "More settings" (slide up).
+ * from burgundy to terracotta. Actions sit in a 2-column grid; the less
+ * frequent controls (name, alerts, firmware) are behind the Settings tile.
  */
 export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
   const vp = useAppViewport();
@@ -51,7 +45,9 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
   const update = useApp((s) => s.updateDevice);
   const units = useApp((s) => s.settings.units);
 
-  const [sheet, setSheet] = useState<SheetKey>(null);
+  // Device updates → a tracker opens straight onto its firmware
+  const [sheet, setSheet] = useState<SheetKey>(route.open === 'firmware' ? 'firmware' : null);
+  const autoUpdate = useApp((s) => s.settings.autoUpdate);
   const [approaching, setApproaching] = useState(false);
   const [sound, setSound] = useState(false);
   const foundRef = useRef(false);
@@ -89,7 +85,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
   if (!device) return null;
 
   const spec = PRODUCTS[device.product];
-  const updateDue = needsUpdate(device);
+  const updateDue = needsUpdate(device) && !(autoUpdate && device.connected);
   const near = device.connected ? closeness(device.distanceM) : 0.05;
   const prox = proximityOf(device.distanceM);
   const stage = Math.max(170, Math.min(vp.width - vp.gutter * 2, vp.height * (vp.compactHeight ? 0.24 : 0.3), 340));
@@ -105,17 +101,8 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
         setSound((v) => !v);
         void services.tracker.playSound(device.id, !sound);
         break;
-      case 'share':
-        setSheet('share');
-        break;
-      case 'amigo':
-        setSheet('amigo');
-        break;
-      case 'update':
-        setSheet('update');
-        break;
-      case 'lost':
-        setSheet('lost');
+      case 'settings':
+        setSheet('settings');
         break;
       case 'gestures':
         setSheet('gestures');
@@ -126,31 +113,11 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
   const actionLabel = (a: DeviceAction) => {
     if (a === 'directions' && approaching) return 'Stop directions';
     if (a === 'sound' && sound) return 'Stop sound';
-    if (a === 'share' && device.sharing) return 'Sharing on';
-    if (a === 'lost' && device.lost) return 'Lost mode on';
     return ACTION_LABEL[a];
   };
 
   return (
-    <Screen
-      warmth={near * 0.9}
-      footer={
-        <m.button
-          type="button"
-          aria-label="More settings"
-          onClick={() => setSheet('more')}
-          onPanEnd={(_, info) => {
-            if (info.offset.y < -24) setSheet('more');
-          }}
-          style={{ minHeight: touch.min, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, touchAction: 'none' }}
-        >
-          <ChevronUp size={18} color={color.textSecondary} />
-          <Text variant="caption" as="span" color={color.textSecondary}>
-            Slide up for more settings
-          </Text>
-        </m.button>
-      }
-    >
+    <Screen warmth={near * 0.9}>
       <TopBar onBack={back} title={spec.name} />
 
       {/* Proximity stage */}
@@ -221,8 +188,8 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
       {/* Actions — the board's 2×2 grid */}
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${spec.actions.length > 2 && vp.wide ? 3 : 2}, minmax(0, 1fr))`, gap: space.sm, marginTop: space.sm }}>
         {spec.actions.map((a) => {
-          const Icon = a === 'update' && !updateDue ? CircleCheck : a === 'sound' && sound ? VolumeX : ICONS[a];
-          const active = (a === 'directions' && approaching) || (a === 'sound' && sound) || (a === 'share' && device.sharing) || (a === 'lost' && !!device.lost);
+          const Icon = a === 'sound' && sound ? VolumeX : ICONS[a];
+          const active = (a === 'directions' && approaching) || (a === 'sound' && sound);
           return (
             <Glass
               key={a}
@@ -235,7 +202,7 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
                 color: active ? color.onAccent : color.text,
               }}
             >
-              {a === 'update' && updateDue ? (
+              {a === 'settings' && updateDue ? (
                 // needs attention
                 <span
                   aria-hidden
@@ -247,9 +214,9 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
                 <Text variant="label" color={active ? color.onAccent : color.text}>
                   {actionLabel(a)}
                 </Text>
-                {a === 'update' ? (
-                  <Text variant="caption" color={updateDue ? color.accent : color.textMuted} style={{ marginTop: -space.xs }}>
-                    {updateDue ? 'Update available' : 'You’re up to date'}
+                {a === 'settings' && updateDue ? (
+                  <Text variant="caption" color={color.accent} style={{ marginTop: -space.xs }}>
+                    Firmware update available
                   </Text>
                 ) : null}
               </div>
@@ -269,12 +236,15 @@ export function TrackingScreen({ route }: { route: RouteOf<'tracking'> }) {
         </Glass>
       ) : null}
 
-      <ShareSheet device={device} open={sheet === 'share'} onClose={() => setSheet(null)} />
-      <AmigoSheet device={device} open={sheet === 'amigo'} onClose={() => setSheet(null)} />
       {device.gestures ? <GesturesSheet device={device} open={sheet === 'gestures'} onClose={() => setSheet(null)} /> : null}
-      <DeviceUpdateSheet device={device} open={sheet === 'update'} onClose={() => setSheet(null)} />
-      <LostSheet device={device} open={sheet === 'lost'} onClose={() => setSheet(null)} />
-      <MoreSettingsSheet device={device} open={sheet === 'more'} onClose={() => setSheet(null)} onRemoved={() => home('home')} />
+      <DeviceUpdateSheet device={device} open={sheet === 'firmware'} onClose={() => setSheet(null)} onBack={() => setSheet('settings')} />
+      <DeviceSettingsSheet
+        device={device}
+        open={sheet === 'settings'}
+        onClose={() => setSheet(null)}
+        onFirmware={() => setSheet('firmware')}
+        onRemoved={() => home('home')}
+      />
     </Screen>
   );
 }

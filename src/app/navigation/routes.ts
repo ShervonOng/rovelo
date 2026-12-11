@@ -14,11 +14,11 @@ export type Route =
   | { name: 'setup'; product: ProductKind }
   | { name: 'searching'; product: ProductKind }
   | { name: 'paired'; deviceId: string }
-  | { name: 'tracking'; deviceId: string }
+  | { name: 'tracking'; deviceId: string; /** open a sheet on arrival */ open?: 'firmware' }
   | { name: 'updates' };
 
 export type RouteName = Route['name'];
 
-export type Tab = 'home' | 'profile' | 'settings';
+export type Tab = 'home' | 'amigos' | 'profile' | 'settings';
 
 export type RouteOf<N extends RouteName> = Extract<Route, { name: N }>;

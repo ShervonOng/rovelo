@@ -1,6 +1,6 @@
 export type ProductKind = 'quicpin' | 'nabi';
 
-export type DeviceAction = 'directions' | 'share' | 'sound' | 'amigo' | 'gestures' | 'lost' | 'update';
+export type DeviceAction = 'directions' | 'sound' | 'gestures' | 'settings';
 
 export type GestureTrigger = 'tap' | 'doubleTap' | 'pressHold' | 'swipeUp' | 'swipeDown';
 
@@ -21,29 +21,16 @@ export interface Device {
   /** epoch ms */
   lastSeenAt: number;
   leftBehindAlert: boolean;
-  sharing: boolean;
   gestures?: GestureMap;
   /** Software (firmware) version on the tracker. Missing = shipped version, i.e. an update is due. */
   firmware?: string;
   /** Rough, street-level location, e.g. "Kallang Ave, Singapore". */
   place?: string;
-  /** Lost mode — set up by the owner; only the owner can edit it. */
-  lost?: LostMode;
   /** Amigos this tracker is shared with (ids into the Amigo list). */
   amigoIds?: string[];
   /** Share requests sent by email, not yet accepted. */
   invites?: AmigoInvite[];
   addedAt: number;
-}
-
-export interface LostMode {
-  /** Optional — shown to the finder so they can call. */
-  phone?: string;
-  /** Shown to whoever finds the item. Owner-only to edit. */
-  message: string;
-  notifyWhenFound: boolean;
-  emailUpdates: boolean;
-  activatedAt: number;
 }
 
 export interface AmigoInvite {

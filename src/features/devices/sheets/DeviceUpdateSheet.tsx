@@ -11,11 +11,11 @@ import { PRODUCTS, firmwareOf, needsUpdate } from '../catalog';
 import type { Device } from '../types';
 
 /**
- * Tracker software update (Nabi / Quicpin), simulated over the air:
+ * Tracker firmware update (Nabi / Quicpin), simulated over the air:
  * what's new → Update now → download progress → installing → up to date.
  * The tracker must be in range to receive the update.
  */
-export function DeviceUpdateSheet({ device, open, onClose }: { device: Device; open: boolean; onClose: () => void }) {
+export function DeviceUpdateSheet({ device, open, onClose, onBack }: { device: Device; open: boolean; onClose: () => void; onBack?: () => void }) {
   const updateFirmware = useApp((s) => s.updateFirmware);
   const spec = PRODUCTS[device.product];
   const current = firmwareOf(device);
@@ -54,14 +54,14 @@ export function DeviceUpdateSheet({ device, open, onClose }: { device: Device; o
 
   if (!needsUpdate(device)) {
     return (
-      <Sheet open={open} onClose={onClose} title="Software update">
+      <Sheet open={open} onClose={onClose} title="Firmware version" onBack={onBack}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: space.sm, textAlign: 'center', padding: `${space.md}px 0 ${space.xl}px` }}>
           <CircleCheck size={44} strokeWidth={1.5} color={color.success} />
           <Text variant="heading" align="center">
             You’re up to date
           </Text>
           <Text variant="caption" color={color.textMuted} align="center">
-            {spec.name} software {current} is the latest version.
+            {spec.name} firmware {current} is the latest version.
           </Text>
         </div>
         <Button
@@ -82,7 +82,7 @@ export function DeviceUpdateSheet({ device, open, onClose }: { device: Device; o
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title="Software update" subtitle={`${spec.name} ${latest} is ready · ${device.name} has ${current}`}>
+    <Sheet open={open} onClose={onClose} title="Firmware version" onBack={onBack} subtitle={`${spec.name} ${latest} is ready · ${device.name} has ${current}`}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}>
         <div>
           <Text variant="micro" color={color.textMuted} style={{ marginBottom: space.xs }}>

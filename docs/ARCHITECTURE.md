@@ -5,7 +5,7 @@ src/
 ├─ mockup/            Device frame, presets & OS chrome (prototype-only; drop for a native build)
 ├─ app/
 │  ├─ AppRoot.tsx     Splash, screen transitions, overlay + toast hosts
-│  ├─ TabsShell.tsx   Home · Profile · Settings
+│  ├─ TabsShell.tsx   Home · Amigos · Profile · Settings
 │  └─ navigation/     Typed routes, stack navigator, route → screen registry
 ├─ design/
 │  ├─ tokens.ts       Palette, spacing (4-pt), radii, type scale, touch sizes, motion

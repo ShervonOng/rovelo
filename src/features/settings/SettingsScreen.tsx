@@ -1,4 +1,4 @@
-import { Bell, BellRing, CircleHelp, RefreshCw, Ruler, ShieldCheck } from 'lucide-react';
+import { Bell, CircleHelp, RefreshCw, Ruler, ShieldCheck } from 'lucide-react';
 import { useNav } from '@/app/navigation/navigator';
 import { needsUpdate } from '@/features/devices/catalog';
 import { plural } from '@/lib/format';
@@ -60,7 +60,8 @@ export function SettingsScreen() {
   const set = useApp((s) => s.updateSettings);
   const devices = useApp((s) => s.devices);
   const push = useNav((s) => s.push);
-  const updates = devices.filter(needsUpdate).length;
+  // with auto-update on there's nothing to act on, so no count
+  const updates = settings.autoUpdate ? 0 : devices.filter(needsUpdate).length;
 
   return (
     <Screen withTabBar>
@@ -70,12 +71,6 @@ export function SettingsScreen() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.xl }}>
         <RowGroup title="Reminders">
           <Row icon={<Bell size={18} />} label="Notifications" control={<Toggle label="Notifications" on={settings.notifications} onChange={(v) => set({ notifications: v })} />} />
-          <Row
-            icon={<BellRing size={18} />}
-            label="Left-behind alerts"
-            detail="Nudges you before you walk away"
-            control={<Toggle label="Left-behind alerts" on={settings.leftBehindAlerts} onChange={(v) => set({ leftBehindAlerts: v })} />}
-          />
         </RowGroup>
         <RowGroup title="Experience">
           <Row icon={<Ruler size={18} />} label="Distance units" control={<Segmented value={settings.units} onChange={(v) => set({ units: v })} />} />
@@ -86,7 +81,15 @@ export function SettingsScreen() {
           <Row
             icon={<RefreshCw size={18} />}
             label="Device updates"
-            detail={updates ? `${plural(updates, 'device')} ${updates === 1 ? 'needs' : 'need'} updating` : devices.length ? 'All devices up to date' : 'No devices yet'}
+            detail={
+              settings.autoUpdate
+                ? 'Automatic updates on'
+                : updates
+                  ? `${plural(updates, 'device')} ${updates === 1 ? 'needs' : 'need'} updating`
+                  : devices.length
+                    ? 'All devices up to date'
+                    : 'No devices yet'
+            }
             onClick={() => push({ name: 'updates' })}
             control={updates ? <CountBadge n={updates} /> : undefined}
           />

@@ -388,3 +388,41 @@ In Profile page, swap account and amigo group sections
 ## 39 · Forced update at launch — 3 Dec 2026, 17:58
 
 Is there a way to simulate an initial app versioning check at the start? Where if the app is not updated then there will be a pop up that redirects the user to their app store. User will not be able to access app if the app is not updated.
+
+---
+
+## 40 · Rename the repo — 4 Dec 2026, 10:05
+
+Update Github repo for this to be rovelo instead
+
+---
+
+## 41 · Settings, product pages, Profile and a new Amigos tab — 11 Dec 2026, 10:29
+
+Some revision needed.
+
+1. In Main Settings Page
+
+* Reminders Section- Remove left behind alerts.
+* Support Section > Devices Updates page > Create a toggle in the page that allows for auto updates for the devices. The behaviour here is that if Auto is on then there wouldnt be a list of deivice to update. However, if auto update is not on then the same behaviour as previously assigned will happen. ( A list of what devices need updates> then redirect to product page)
+
+
+2. In Product page for Quicpin, Nabi
+
+* Remove Share location and Lost tile features.
+* Rename "Software update" to "Firmware version"
+* Instead of slide up for more settings, make it into a tile button.
+* Move Firmware version to within the settings tile button.
+* For Nabi only, remove Find my Amigo Tile Button. This feature now lives in the Main navigation page.
+
+
+3. In Profile Page 
+
+* Remove the Amigo Groups from this page.
+
+
+4. In the Navigation menu 
+
+* Add a Amigo page. 
+* Within the page i can manage my amigos, add new amigos, change my buzz tone for each group.
+* There is also a new feature/ behaviour. Where if there is more than one Nabi, I will have have to designate which Nabi is used for Find my Amigo. You can only have one designated Nabi at all time.

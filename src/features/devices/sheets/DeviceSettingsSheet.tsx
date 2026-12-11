@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellRing, PencilLine, Trash2 } from 'lucide-react';
+import { BellRing, Cpu, PencilLine, Trash2 } from 'lucide-react';
 import { Sheet } from '@/components/ui/Sheet';
 import { Button } from '@/components/ui/Button';
 import { Row, RowGroup, TextField, Toggle } from '@/components/ui/Form';
@@ -7,11 +7,25 @@ import { Text } from '@/components/ui/Text';
 import { toast } from '@/components/ui/Toast';
 import { color, space } from '@/design/tokens';
 import { useApp } from '@/store/appStore';
-import { PRODUCTS } from '../catalog';
+import { PRODUCTS, firmwareOf, needsUpdate } from '../catalog';
 import type { Device } from '../types';
 
-/** Slide-up "More settings" — the less frequent controls live here, off the main screen. */
-export function MoreSettingsSheet({ device, open, onClose, onRemoved }: { device: Device; open: boolean; onClose: () => void; onRemoved: () => void }) {
+/** The product page's Settings tile — the less frequent controls live here, off the main screen. */
+export function DeviceSettingsSheet({
+  device,
+  open,
+  onClose,
+  onFirmware,
+  onRemoved,
+}: {
+  device: Device;
+  open: boolean;
+  onClose: () => void;
+  onFirmware: () => void;
+  onRemoved: () => void;
+}) {
+  const autoUpdate = useApp((s) => s.settings.autoUpdate);
+  const due = needsUpdate(device) && !(autoUpdate && device.connected);
   const update = useApp((s) => s.updateDevice);
   const remove = useApp((s) => s.removeDevice);
   const [mode, setMode] = useState<'menu' | 'rename' | 'remove'>('menu');
@@ -24,7 +38,7 @@ export function MoreSettingsSheet({ device, open, onClose, onRemoved }: { device
     }
   }, [open, device.name]);
 
-  const titles = { menu: 'More settings', rename: 'Rename', remove: `Remove ${device.name}?` } as const;
+  const titles = { menu: 'Settings', rename: 'Rename', remove: `Remove ${device.name}?` } as const;
 
   return (
     <Sheet
@@ -42,6 +56,16 @@ export function MoreSettingsSheet({ device, open, onClose, onRemoved }: { device
               label="Left-behind alert"
               detail="A gentle nudge if you walk away without it"
               control={<Toggle label="Left-behind alert" on={device.leftBehindAlert} onChange={(v) => update(device.id, { leftBehindAlert: v })} />}
+            />
+          </RowGroup>
+          <RowGroup>
+            <Row
+              icon={<Cpu size={18} />}
+              label="Firmware version"
+              detail={due ? (autoUpdate ? 'Updates automatically when back in range' : 'Update available') : 'You’re up to date'}
+              value={firmwareOf(device)}
+              control={due && !autoUpdate ? <span aria-label="Needs attention" style={{ width: 10, height: 10, borderRadius: 5, background: color.accent, flexShrink: 0 }} /> : undefined}
+              onClick={onFirmware}
             />
           </RowGroup>
           <RowGroup>

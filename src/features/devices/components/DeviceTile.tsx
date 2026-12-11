@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react';
 import { Glass } from '@/components/ui/Glass';
 import { Text } from '@/components/ui/Text';
-import { Pill, StatusPill } from '@/components/ui/Pill';
+import { StatusPill } from '@/components/ui/Pill';
 import { Battery } from '@/components/ui/Battery';
 import { color, space } from '@/design/tokens';
 import { formatDistance, formatLastSeen } from '@/lib/format';
@@ -16,7 +16,7 @@ export function DeviceTile({ device, onOpen, artSize = 72 }: { device: Device; o
     <Glass onClick={onOpen} ariaLabel={`${device.name}, ${device.connected ? 'connected' : 'out of range'}`} style={{ aspectRatio: '1 / 1.08', padding: space.sm }}>
       <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
         <div style={{ display: 'flex' }}>
-          {device.lost ? <Pill tone="away">Lost mode</Pill> : <StatusPill connected={device.connected} />}
+          <StatusPill connected={device.connected} />
         </div>
         <div style={{ flex: 1, display: 'grid', placeItems: 'center', minHeight: 0, opacity: device.connected ? 1 : 0.7 }}>
           <ProductArt kind={device.product} size={artSize} />

@@ -19,7 +19,7 @@ type Step = 'overview' | 'rename' | 'buzz' | 'members' | 'member' | 'add' | 'del
 export const isAdmin = (g: AmigoGroup, id: string = ME) => (g.adminIds ?? [ME]).includes(id);
 
 /**
- * Group settings (Profile → Amigo groups). Admins can rename, change the
+ * Group settings (Amigos tab → Groups). Admins can rename, change the
  * unique buzz, manage Amigos, appoint admins and delete the group; members
  * get a read-only view and can play the buzz.
  * Pass `groupId={null}` to create a new group.

@@ -28,7 +28,7 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
     blurb: 'Disposable trackers for bottles, passports, helmets and small items.',
     setupSteps: ['Keep Quicpin close to your phone', 'Pull the tab when ready', 'Start searching for Quicpin'],
     searchingHint: 'Looking for Quicpin’s signal',
-    actions: ['directions', 'share', 'lost', 'update'],
+    actions: ['directions', 'settings'],
     firmware: {
       shipped: '1.1.0',
       latest: '1.2.0',
@@ -41,7 +41,7 @@ export const PRODUCTS: Record<ProductKind, ProductSpec> = {
     blurb: 'A charm for keys and bags — with sound, gestures and find-your-friend features.',
     setupSteps: ['Keep Nabi close to your phone', 'Press and hold Nabi for 5 seconds', 'Start searching for Nabi'],
     searchingHint: 'Looking for Nabi’s signal',
-    actions: ['directions', 'share', 'sound', 'amigo', 'gestures', 'lost', 'update'],
+    actions: ['directions', 'sound', 'gestures', 'settings'],
     firmware: {
       shipped: '2.3.0',
       latest: '2.4.0',
@@ -120,12 +120,9 @@ export function withDefaultGestures(g?: Partial<GestureMap>): GestureMap {
 
 export const ACTION_LABEL: Record<DeviceAction, string> = {
   directions: 'Get directions',
-  share: 'Share location',
   sound: 'Play sound',
-  amigo: 'Find my Amigo',
   gestures: 'Gestures',
-  lost: 'Lost',
-  update: 'Software update',
+  settings: 'Settings',
 };
 
 /** The tracker's current software version. */

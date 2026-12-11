@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link2, Mail, Navigation } from 'lucide-react';
+import { Link2, Mail, Navigation, UserMinus } from 'lucide-react';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
@@ -12,7 +12,6 @@ import { color, font, radius, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { useApp } from '@/store/appStore';
 import { formatDistance, initials, plural } from '@/lib/format';
-import { IconButton } from '@/components/ui/TopBar';
 import type { Device } from '@/features/devices/types';
 import type { Amigo } from './types';
 
@@ -50,79 +49,73 @@ function sentAgo(ts: number, now = Date.now()) {
 
 const isEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v.trim());
 
-/**
- * "Find my Amigo" — two flows, decided by whether this Nabi is shared yet:
- *   1. Not shared: invite people — scan a QR code, or send a request by email.
- *   2. Shared: who can see it now, plus requests still waiting for a reply.
- *      "Invite another Amigo" opens flow 1 on top (with a back arrow).
- */
-export function AmigoSheet({ device, open, onClose }: { device: Device; open: boolean; onClose: () => void }) {
-  const amigos = useApp((s) => s.amigos);
-  const units = useApp((s) => s.settings.units);
+/** Invite an Amigo to the Find my Amigo Nabi — QR code or email request, into a group. */
+export function InviteSheet({ device, open, onClose }: { device: Device; open: boolean; onClose: () => void }) {
   const user = useApp((s) => s.user);
-  const cancelInvite = useApp((s) => s.cancelInvite);
-
-  const groups = useApp((s) => s.groups);
-  const groupName = (id?: string) => groups.find((g) => g.id === id)?.name;
-  const sharing = amigos.filter((a) => (device.amigoIds ?? []).includes(a.id));
-  const pending = device.invites ?? [];
-  const [inviting, setInviting] = useState(false);
-  useEffect(() => {
-    if (open) setInviting(false);
-  }, [open]);
-
-  // Flow 1 — nothing shared yet (or "Invite another Amigo" from flow 2)
-  if (sharing.length === 0 || inviting) {
-    return (
-      <Sheet
-        open={open}
-        onClose={onClose}
-        onBack={sharing.length && inviting ? () => setInviting(false) : undefined}
-        title={sharing.length ? 'Invite an Amigo' : 'Find my Amigo'}
-        subtitle={`Share ${device.name} with friends and family so you can find each other.`}
-      >
-        <InviteContent device={device} inviterName={user?.name ?? 'A friend'} showPending={sharing.length === 0 && pending.length > 0} />
-      </Sheet>
-    );
-  }
-
-  // Flow 2 — already shared
   return (
-    <Sheet open={open} onClose={onClose} title="Find my Amigo" subtitle={`People who can see ${device.name}.`}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}>
-        <RowGroup title="Sharing now">
-          {sharing.map((a) => (
-            <Row
-              key={a.id}
-              avatar
-              icon={<AmigoAvatar amigo={a} size={36} />}
-              label={a.name}
-              detail={[groupName(a.groupId), a.place, formatDistance(a.distanceM, units)].filter(Boolean).join(' · ')}
-              control={
-                <IconButton label={`Directions to ${a.name}`} onClick={() => toast(`Opening directions to ${a.name}`)}>
-                  <Navigation size={18} />
-                </IconButton>
-              }
-            />
-          ))}
-        </RowGroup>
-        <PendingRequests
-          invites={pending}
-          groupName={groupName}
-          onCancel={(id, email) => {
-            cancelInvite(device.id, id);
-            toast(`Request to ${email} cancelled`);
-          }}
-        />
-        <Button variant="glass" onClick={() => setInviting(true)}>
-          Invite another Amigo
-        </Button>
-      </div>
+    <Sheet open={open} onClose={onClose} title="Add Amigos" subtitle={`Connect through ${device.name} so you can find each other.`}>
+      <InviteContent device={device} inviterName={user?.name ?? 'A friend'} />
     </Sheet>
   );
 }
 
-function PendingRequests({
+/** One Amigo: which group they're in, directions, and stop sharing. */
+export function AmigoDetailSheet({ amigoId, device, open, onClose }: { amigoId: string | null; device: Device; open: boolean; onClose: () => void }) {
+  const amigo = useApp((s) => s.amigos.find((a) => a.id === amigoId));
+  const units = useApp((s) => s.settings.units);
+  const groups = useApp((s) => s.groups);
+  const setAmigoGroup = useApp((s) => s.setAmigoGroup);
+  const removeAmigo = useApp((s) => s.removeAmigoFromDevice);
+  const [confirm, setConfirm] = useState(false);
+  useEffect(() => {
+    if (open) setConfirm(false);
+  }, [open]);
+  if (!amigo) return null;
+  return (
+    <Sheet open={open} onClose={onClose} title={amigo.name} subtitle={[amigo.place, formatDistance(amigo.distanceM, units)].filter(Boolean).join(' · ')}>
+      {confirm ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: space.sm }}>
+          <Text color={color.textSecondary} style={{ marginBottom: space.sm }}>
+            You and {amigo.name} will no longer see each other in Find my Amigo. You can invite them again any time.
+          </Text>
+          <Button
+            style={{ background: color.danger, color: '#3A0E0D' }}
+            onClick={() => {
+              removeAmigo(device.id, amigo.id);
+              toast(`Stopped sharing with ${amigo.name}`);
+              onClose();
+            }}
+          >
+            Stop sharing
+          </Button>
+          <Button variant="text" onClick={() => setConfirm(false)}>
+            Keep sharing
+          </Button>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}>
+          <Button variant="glass" icon={<Navigation size={18} />} onClick={() => toast(`Opening directions to ${amigo.name}`)}>
+            Directions
+          </Button>
+          <Dropdown
+            label="Group"
+            value={amigo.groupId ?? ''}
+            onChange={(v) => {
+              setAmigoGroup(amigo.id, v || undefined);
+              toast(v ? `${amigo.name} moved to ${groups.find((g) => g.id === v)?.name}` : `${amigo.name} is now an individual Amigo`);
+            }}
+            options={[...groups.map((g) => ({ value: g.id, label: g.name })), { value: '', label: 'No group' }]}
+          />
+          <RowGroup>
+            <Row icon={<UserMinus size={18} />} label="Stop sharing" danger onClick={() => setConfirm(true)} />
+          </RowGroup>
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+export function PendingRequests({
   invites,
   onCancel,
   groupName,
@@ -159,10 +152,9 @@ function PendingRequests({
   );
 }
 
-function InviteContent({ device, inviterName, showPending }: { device: Device; inviterName: string; showPending: boolean }) {
+function InviteContent({ device, inviterName }: { device: Device; inviterName: string }) {
   const vp = useAppViewport();
   const sendInvite = useApp((s) => s.sendInvite);
-  const cancelInvite = useApp((s) => s.cancelInvite);
   const addAmigo = useApp((s) => s.addAmigoToDevice);
   const amigos = useApp((s) => s.amigos);
   const groups = useApp((s) => s.groups);
@@ -198,7 +190,7 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
     if (g === false) return;
     setAmigoGroup(next.id, g);
     addAmigo(device.id, next.id);
-    toast(`${next.name} scanned your code — now sharing ${device.name}`);
+    toast(`${next.name} scanned your code — you’re now Amigos`);
   };
   const [email, setEmail] = useState('');
   const [error, setError] = useState<string>();
@@ -343,15 +335,6 @@ function InviteContent({ device, inviterName, showPending }: { device: Device; i
         <Button onClick={send}>Send request</Button>
       </section>
 
-      {showPending ? (
-        <PendingRequests
-          invites={device.invites ?? []}
-          onCancel={(id, e) => {
-            cancelInvite(device.id, id);
-            toast(`Request to ${e} cancelled`);
-          }}
-        />
-      ) : null}
     </div>
   );
 }
