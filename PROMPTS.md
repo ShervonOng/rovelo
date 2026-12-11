@@ -500,3 +500,16 @@ Lets develop 1a,
 ## 49 · Ship 1a refined — 11 Dec 2026, 15:29
 
 Yes lets push 1a refined into our app.
+
+---
+
+## 50 · Category pages get their scene — 11 Dec 2026, 15:41
+
+After Gestures> Entertainment/Social media/ Productivity> 
+
+The next page lets refine for all 3 with the same intention
+
+1. Keep the Entertainment and video and music, header and subheader.
+
+2. But pull the relavant illustration from the previous page and place the illustration under the entertainment, without the box border. but keep a gradiented "floor" in the illustration.
+3. Then the actions keep the same but below the illustration

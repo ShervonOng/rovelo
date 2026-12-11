@@ -68,6 +68,7 @@ export function GesturesSheet({ device, open, onClose }: { device: Device; open:
   if (cat) {
     return (
       <Sheet size="tall" open={open} onClose={close} onBack={() => setCategory(null)} title={cat.label} subtitle={cat.detail}>
+        <CategoryScene kind={cat.key} />
         <RowGroup>
           {GESTURE_TRIGGERS.map(({ key, label }) => {
             const I = TRIGGER_ICON[key];
@@ -89,6 +90,57 @@ export function GesturesSheet({ device, open, onClose }: { device: Device; open:
         ))}
       </div>
     </Sheet>
+  );
+}
+
+/**
+ * The category's doodle scene, carried over from its tile — no box, just the
+ * soft glow behind it and a gradient "floor" the characters stand on.
+ */
+function CategoryScene({ kind }: { kind: GestureCategory }) {
+  const W = 300; // art width; height follows the 300 × 170 viewBox
+  const H = (W * 170) / 300;
+  const glow = GLOW_AT[kind];
+  return (
+    <m.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+      style={{ position: 'relative', height: H + space.lg, marginBottom: space.lg }}
+    >
+      {/* floor: starts at the scene's ground line and fades out */}
+      <span
+        aria-hidden
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          top: H - 8,
+          bottom: 0,
+          background:
+            'radial-gradient(42% 100% at 50% 0%, rgba(235,123,85,0.32) 0%, rgba(235,123,85,0) 100%), radial-gradient(50% 100% at 50% 0%, rgba(255,244,236,0.12) 0%, rgba(255,244,236,0) 100%)',
+        }}
+      />
+      {/* the same glow as on the tile, positioned against the centred scene */}
+      <span style={{ position: 'absolute', left: '50%', top: 0, width: W, height: H, transform: 'translateX(-50%)' }}>
+        <span
+          aria-hidden
+          style={{
+            position: 'absolute',
+            // keep the glow inside the scene so the sheet edge never cuts it
+            left: Math.min(Math.max(glow.left * (W / 246) - 20, 0), W - 180),
+            top: glow.top,
+            width: 180,
+            height: 180,
+            borderRadius: 90,
+            background: 'radial-gradient(circle, rgba(235,123,85,0.6) 0%, rgba(235,123,85,0.25) 38%, rgba(235,123,85,0) 70%)',
+          }}
+        />
+        <span style={{ position: 'absolute', inset: 0 }}>
+          <GestureArt kind={kind} width={W} />
+        </span>
+      </span>
+    </m.div>
   );
 }
 
