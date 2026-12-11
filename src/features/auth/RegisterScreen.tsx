@@ -10,23 +10,25 @@ import { useApp } from '@/store/appStore';
 import { AuthDivider, AuthSwitch } from './shared';
 import { GoogleButton } from './GoogleButton';
 
-/** First-time user: Registration (Name, Email, Google). Lands on the empty home state. */
+/** First-time user: Registration (Name, Email, Password + confirm, or Google). Lands on the empty home state. */
 export function RegisterScreen() {
   const { back, reset, replace } = useNav();
   const signIn = useApp((s) => s.signIn);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
+  const [confirm, setConfirm] = useState('');
+  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; confirm?: string }>({});
 
   const submit = () => {
     const e = {
       name: name.trim() ? undefined : 'What should we call you?',
       email: /^\S+@\S+\.\S+$/.test(email) ? undefined : 'Enter a valid email',
       password: password.length >= 8 ? undefined : 'Use at least 8 characters',
+      confirm: !confirm ? 'Re-enter your password' : confirm !== password ? 'Passwords don’t match' : undefined,
     };
     setErrors(e);
-    if (e.name || e.email || e.password) return;
+    if (e.name || e.email || e.password || e.confirm) return;
     signIn({ name: name.trim(), email });
     reset({ name: 'tabs' }, 'forward');
   };
@@ -57,6 +59,16 @@ export function RegisterScreen() {
           onChange={(v) => (setPassword(v), setErrors((x) => ({ ...x, password: undefined })))}
           placeholder="At least 8 characters"
           error={errors.password}
+        />
+        <TextField
+          label="Confirm password"
+          type="password"
+          revealable
+          autoComplete="new-password"
+          value={confirm}
+          onChange={(v) => (setConfirm(v), setErrors((x) => ({ ...x, confirm: undefined })))}
+          placeholder="Re-enter your password"
+          error={errors.confirm}
         />
         <Button onClick={submit}>Create account</Button>
         <AuthDivider />

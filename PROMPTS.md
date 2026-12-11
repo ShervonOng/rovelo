@@ -432,3 +432,9 @@ Some revision needed.
 ## 42 · Tab pill spacing — 11 Dec 2026, 13:04
 
 For the navigation bar, when the page is selected, the pill doesnt look long enough. Feels uncomfortable when the words are so close to the edges. It's the same for settings pill as well. Make the spacing for the words inside and to the edges of the pill consistent with the 4 pages when selected.
+
+---
+
+## 43 · Confirm password — 11 Dec 2026, 13:22
+
+For the Set up page. can you create another confirm password below the current password fill in?
