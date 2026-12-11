@@ -97,3 +97,10 @@ textarea::placeholder {
   color: rgba(231, 231, 231, 0.42);
   opacity: 1;
 }
+
+/* Gesture doodles (GestureArt) */
+.ga-ln { fill: none; stroke: var(--ink); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.ga-ln.ga-pa { fill: var(--paper); }
+.ga-ac { fill: var(--acc); }
+.ga-ac.ga-ln { fill: var(--acc); }
+.ga-dot { fill: var(--ink); }

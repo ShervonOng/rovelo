@@ -9,7 +9,7 @@ import { ChevronLeft, X } from 'lucide-react';
 
 /** Overlay layer inside the phone, so sheets never escape the device frame. */
 /** Centre of the tall sheet's close ✕, from the sheet's top-right corner. */
-const CLOSE_C = { top: 27, right: 23 };
+const CLOSE_C = { top: 36, right: 32 };
 
 export const OverlayContext = createContext<HTMLElement | null>(null);
 
@@ -88,7 +88,7 @@ export function Sheet({ open, onClose, title, subtitle, onBack, size = 'auto', c
             }}
           >
             {tall ? (
-              // Plain ✕ tucked into the corner (centre ~23px from the right, ~27px from the top); 44px hit area
+              // Plain ✕ near the corner (centre 32px from the right, 36px from the top); 44px hit area
               <button
                 type="button"
                 aria-label="Close"

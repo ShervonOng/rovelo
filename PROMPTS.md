@@ -459,3 +459,44 @@ Lets continue to work on this.
 * also "IG, TT, FB" = Ïnstagram, TikTok, Facebook"
 * Productivity just has Powerpoint at the moment. so one circle.
 * Ensure that the colors of the logo are Standardized to white, to maintain consistency and tidyness. and ensure that the sizes of the circles and spacing are readible.
+
+---
+
+## 46 · Illustration directions for Gestures — 11 Dec 2026, 15:04
+
+Right now it feels too flat and serious. The linework is not working for me. Can you try to ideate around the image references above attached?
+
+Use Quirky and fun, doodle lineworks, Accent colours used in strategic focal items or background. Use orange as the accent color. Not everything has to be accent color. 
+
+The context behind this is, Nabi can be used to interact with the phone, Ipad, Laptop, or slides. To allow users to interact with their devices without the use of a phone or a remote.
+
+3 directions. 
+
+1. Gradiented glass tiles + Illustration line work. 
+2. flat Background + Illustration line work.
+3. Suprise me
+
+
+Propose a few before implementation.
+
+---
+
+## 47 · Variants of direction 1 — 11 Dec 2026, 15:17
+
+I'm more inclined to option 1. Lets do a further few variants from style 1.
+
+---
+
+## 48 · Refine 1a — 11 Dec 2026, 15:26
+
+Lets develop 1a, 
+
+1. Remove the little icons top left of each card.
+2. The “x” at the top right is too far top right now. It feels to tightly pulled to the corner. Adjust accordingly.
+3. I prefer 1a cards, and segregation using a gradient and line but i don’t like the match of the colors for the illustration. Use the 1b’s illustration colors.
+
+---
+
+## 49 · Ship 1a refined — 11 Dec 2026, 15:29
+
+Yes lets push 1a refined into our app.

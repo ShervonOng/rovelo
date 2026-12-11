@@ -1,10 +1,9 @@
 import { useState, type ComponentType } from 'react';
 import { motion as m } from 'motion/react';
-import { ChevronsDown, ChevronsUp, Clapperboard, Hand, Heart, MousePointerClick, Pointer, Presentation } from 'lucide-react';
+import { ChevronsDown, ChevronsUp, Hand, MousePointerClick, Pointer } from 'lucide-react';
 import { Sheet } from '@/components/ui/Sheet';
 import { Radio, Row, RowGroup } from '@/components/ui/Form';
 import { toast } from '@/components/ui/Toast';
-import { Glass } from '@/components/ui/Glass';
 import { Text } from '@/components/ui/Text';
 import { color, radius, space } from '@/design/tokens';
 import { GestureArt } from '../components/GestureArt';
@@ -14,12 +13,6 @@ import { GESTURE_CATEGORIES, GESTURE_TRIGGERS, withDefaultGestures } from '../ca
 import type { Device, GestureCategory, GestureTrigger } from '../types';
 
 type Icon = ComponentType<{ size?: number; strokeWidth?: number }>;
-
-const CATEGORY_ICON: Record<GestureCategory, Icon> = {
-  entertainment: Clapperboard,
-  social: Heart,
-  productivity: Presentation,
-};
 
 const TRIGGER_ICON: Record<GestureTrigger, Icon> = {
   tap: Pointer,
@@ -87,7 +80,7 @@ export function GesturesSheet({ device, open, onClose }: { device: Device; open:
 
   // Level 1 — categories, each its own large tile
   return (
-    <Sheet size="tall" open={open} onClose={close} title="Gestures" subtitle="Do more with a touch of Nabi">
+    <Sheet size="tall" open={open} onClose={close} title="Gestures" subtitle="Do more with a touch of Nabi — no phone, no remote">
       <div style={{ display: 'flex', flexDirection: 'column', gap: space.md }}>
         {GESTURE_CATEGORIES.map((c, i) => (
           <m.div key={c.key} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, delay: 0.08 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}>
@@ -99,39 +92,96 @@ export function GesturesSheet({ device, open, onClose }: { device: Device; open:
   );
 }
 
+/** Where each tile's soft orange glow sits, behind its scene's focal point. */
+const GLOW_AT: Record<GestureCategory, { left: number; top: number }> = {
+  entertainment: { left: 150, top: 6 },
+  social: { left: 40, top: 20 },
+  productivity: { left: 180, top: 0 },
+};
+
+/**
+ * Gesture category tile (design direction 1a, refined): gradient glass, a soft
+ * orange glow behind a doodle scene, and a frosted label strip — divided from
+ * the scene by a gradient and a hairline — holding the name and the apps.
+ */
 function CategoryTile({ category: c, onClick }: { category: (typeof GESTURE_CATEGORIES)[number]; onClick: () => void }) {
-  const I = CATEGORY_ICON[c.key];
+  const glow = GLOW_AT[c.key];
   return (
-    <Glass onClick={onClick} ariaLabel={`${c.label}: ${c.detail}`} style={{ padding: space.md, borderRadius: radius.lg, overflow: 'hidden' }}>
-      <div style={{ position: 'relative', minHeight: 176, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-        <span style={{ width: 44, height: 44, borderRadius: radius.sm, display: 'grid', placeItems: 'center', background: 'rgba(255,255,255,0.1)', color: color.text, position: 'relative', zIndex: 1 }}>
-          <I size={20} strokeWidth={1.75} />
+    <m.button
+      type="button"
+      onClick={onClick}
+      whileTap={{ scale: 0.98 }}
+      aria-label={`${c.label}: ${c.detail}`}
+      style={{
+        position: 'relative',
+        display: 'block',
+        width: '100%',
+        height: 200,
+        padding: 0,
+        overflow: 'hidden',
+        borderRadius: radius.lg,
+        textAlign: 'left',
+        isolation: 'isolate',
+        background: 'linear-gradient(160deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0.03) 45%, rgba(255,255,255,0.06) 100%), #3A120F',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22), inset 0 0 0 1px rgba(255,255,255,0.10), 0 18px 36px rgba(0,0,0,0.28)',
+      }}
+    >
+      <span
+        aria-hidden
+        style={{
+          position: 'absolute',
+          left: glow.left,
+          top: glow.top,
+          width: 170,
+          height: 170,
+          borderRadius: 85,
+          background: 'radial-gradient(circle, rgba(235,123,85,0.7) 0%, rgba(235,123,85,0.3) 38%, rgba(235,123,85,0) 70%)',
+        }}
+      />
+      <span style={{ position: 'absolute', top: 4, left: '50%', transform: 'translateX(-50%)' }}>
+        <GestureArt kind={c.key} width={246} />
+      </span>
+      <span
+        style={{
+          position: 'absolute',
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 66,
+          boxSizing: 'border-box',
+          padding: `0 ${space.md}px`,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: space.xs,
+          background: 'linear-gradient(180deg, rgba(255,244,236,0.10) 0%, rgba(255,244,236,0.04) 100%)',
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16)',
+          // backdrop blur escapes the tile's rounded clip in WebKit/Blink, so round it here too
+          borderRadius: `0 0 ${radius.lg}px ${radius.lg}px`,
+        }}
+      >
+        <span style={{ minWidth: 0 }}>
+          <Text variant="heading">{c.label}</Text>
+          <Text variant="caption" color={color.textMuted} style={{ marginTop: 2 }}>
+            {c.detail}
+          </Text>
         </span>
-        <div aria-hidden style={{ position: 'absolute', top: 0, right: -4, width: '72%', maxWidth: 230 }}>
-          <GestureArt kind={c.key} width={230} />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm, marginTop: space.lg, position: 'relative', zIndex: 1 }}>
-          <div style={{ minWidth: 0 }}>
-            <Text variant="heading">{c.label}</Text>
-            <Text variant="caption" color={color.textMuted} style={{ marginTop: 2 }}>
-              {c.detail}
-            </Text>
-          </div>
-          <div role="list" aria-label="Works with" style={{ display: 'flex', gap: space.xs, flexShrink: 0 }}>
-            {c.apps.map((a) => (
-              <span
-                key={a.logo}
-                role="listitem"
-                title={a.name}
-                aria-label={a.name}
-                style={{ width: 38, height: 38, borderRadius: 19, display: 'grid', placeItems: 'center', background: 'rgba(20,4,4,0.45)', boxShadow: `inset 0 0 0 1px ${color.hairline}` }}
-              >
-                <AppLogo app={a.logo} size={a.logo === 'powerpoint' ? 21 : 18} />
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </Glass>
+        <span role="list" aria-label="Works with" style={{ display: 'flex', gap: space.xs, flexShrink: 0 }}>
+          {c.apps.map((a) => (
+            <span
+              key={a.logo}
+              role="listitem"
+              title={a.name}
+              aria-label={a.name}
+              style={{ width: 38, height: 38, borderRadius: 19, display: 'grid', placeItems: 'center', background: 'rgba(20,4,4,0.45)', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.14)' }}
+            >
+              <AppLogo app={a.logo} size={a.logo === 'powerpoint' ? 21 : 18} />
+            </span>
+          ))}
+        </span>
+      </span>
+    </m.button>
   );
 }
