@@ -519,3 +519,9 @@ The next page lets refine for all 3 with the same intention
 ## 51 · More breathing room on category pages — 11 Dec 2026, 15:48
 
 For the pages we just updated. the gap between the headers and illustration, illustration and the actions section feels too tight. Double the gap distance.
+
+---
+
+## 52 · Close ✕ on every sheet — 11 Dec 2026, 15:56
+
+can you apply the same "x" on the top right for all relevant pull up tabs?

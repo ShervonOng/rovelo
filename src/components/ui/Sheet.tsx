@@ -20,7 +20,7 @@ interface SheetProps {
   subtitle?: string;
   /** Shows a back arrow beside the title for multi-level sheets. */
   onBack?: () => void;
-  /** 'tall' fills the screen up to the status bar and shows a close button — for content that deserves prominence. */
+  /** 'tall' fills the screen up to the status bar — for content that deserves prominence. */
   size?: 'auto' | 'tall';
   children: ReactNode;
 }
@@ -87,8 +87,8 @@ export function Sheet({ open, onClose, title, subtitle, onBack, size = 'auto', c
               boxShadow: `0 -1px 0 ${color.hairline}, 0 -20px 60px rgba(0,0,0,0.35)`,
             }}
           >
-            {tall ? (
-              // Plain ✕ near the corner (centre 32px from the right, 36px from the top); 44px hit area
+            {(
+              // Every sheet: plain ✕ near the corner (centre 32px from the right, 36px from the top); 44px hit area
               <button
                 type="button"
                 aria-label="Close"
@@ -97,7 +97,7 @@ export function Sheet({ open, onClose, title, subtitle, onBack, size = 'auto', c
               >
                 <X size={24} strokeWidth={1.75} />
               </button>
-            ) : null}
+            )}
             <div onPointerDown={(e) => dragControls.start(e)} style={{ display: 'grid', placeItems: 'center', height: 28, cursor: 'grab', touchAction: 'none' }}>
               <span style={{ width: 40, height: 5, borderRadius: 3, background: color.hairlineStrong }} />
             </div>
@@ -112,7 +112,8 @@ export function Sheet({ open, onClose, title, subtitle, onBack, size = 'auto', c
                 padding: `0 ${vp.gutter}px ${Math.max(vp.insets.bottom, space.md) + space.md}px`,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: space.sm, marginBottom: space.lg }}>
+              {/* right padding keeps long titles clear of the ✕ */}
+              <div style={{ display: 'flex', alignItems: 'center', gap: space.sm, marginBottom: space.lg, paddingRight: 36 }}>
                 {onBack ? (
                   <IconButton label="Back" onClick={onBack}>
                     <ChevronLeft size={22} strokeWidth={1.75} />
