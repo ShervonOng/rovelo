@@ -593,3 +593,9 @@ Replace all relavant Quicpin product photo with the one i just uploaded. Show on
 ## 61 · Make the stack's expand obvious — 14 Dec 2026, 15:24
 
 For the Amigos page, for a stacked notification, is there a way to make the expandable "3" circle more obvious that users can click to expand?
+
+---
+
+## 62 · Softer demo buzz — 14 Dec 2026, 15:28
+
+I know that the that beeping sound is only temporary, as it should be a vibration feeback. Can you make the beeping for the demo less annoying and high pitched for now?

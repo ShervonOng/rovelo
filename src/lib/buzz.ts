@@ -4,15 +4,56 @@ import { useApp } from '@/store/appStore';
  * Buzz engine. Nabi's buzzer is monotone, so a buzz is only rhythm:
  * `pattern` = alternating on / off durations in ms, starting with "on".
  *
- * In the mockup the buzzer is simulated with one fixed tone (Web Audio), and
+ * In the mockup the buzzer is simulated with a soft low hum (Web Audio), and
  * the phone vibrates in the same rhythm. A native build sends the pattern to
  * Nabi over Bluetooth and uses the platform's haptics.
  */
 
 export const BUZZ_MAX_MS = 3000;
 export const BUZZ_MAX_TAPS = 8;
-const TONE_HZ = 1800; // one fixed pitch, like a piezo buzzer
-const VOLUME = 0.06;
+// Demo stand-in for vibration: a soft, low hum with a slight motor-like rumble.
+// (Was a 1800 Hz square wave — accurate to a piezo buzzer, but harsh to listen to.)
+const TONE_HZ = 196; // G3 — low and warm, still audible on laptop/phone speakers
+const RUMBLE_HZ = 24; // gentle wobble, like a vibration motor
+const VOLUME = 0.12; // sine is much quieter than square at the same gain
+const ATTACK = 0.025;
+const RELEASE = 0.05;
+
+/** One hum: sine tone, a touch of the octave for body, amplitude wobble for the rumble. */
+function hum(a: AudioContext, t0: number, t1?: number) {
+  const out = a.createGain();
+  out.gain.setValueAtTime(0, t0);
+  out.gain.linearRampToValueAtTime(VOLUME, t0 + ATTACK);
+  if (t1 !== undefined) {
+    const end = Math.max(t0 + ATTACK, t1 - RELEASE);
+    out.gain.setValueAtTime(VOLUME, end);
+    out.gain.linearRampToValueAtTime(0, t1);
+  }
+  const wobble = a.createGain();
+  wobble.gain.value = 0.75;
+  const lfo = a.createOscillator();
+  const lfoDepth = a.createGain();
+  lfo.frequency.value = RUMBLE_HZ;
+  lfoDepth.gain.value = 0.25;
+  lfo.connect(lfoDepth).connect(wobble.gain);
+
+  const base = a.createOscillator();
+  base.type = 'sine';
+  base.frequency.value = TONE_HZ;
+  const octave = a.createOscillator();
+  octave.type = 'sine';
+  octave.frequency.value = TONE_HZ * 2;
+  const octaveGain = a.createGain();
+  octaveGain.gain.value = 0.18;
+
+  base.connect(wobble);
+  octave.connect(octaveGain).connect(wobble);
+  wobble.connect(out).connect(a.destination);
+  const oscs = [base, octave, lfo];
+  oscs.forEach((o) => o.start(t0));
+  if (t1 !== undefined) oscs.forEach((o) => o.stop(t1 + 0.02));
+  return { out, oscs };
+}
 
 let ctx: AudioContext | null = null;
 function audio(): AudioContext | null {
@@ -39,21 +80,14 @@ export function startBuzz(): () => void {
   const a = audio();
   vibrate(BUZZ_MAX_MS);
   if (!a) return () => vibrate(0);
-  const osc = a.createOscillator();
-  const gain = a.createGain();
-  osc.type = 'square';
-  osc.frequency.value = TONE_HZ;
-  gain.gain.setValueAtTime(0, a.currentTime);
-  gain.gain.linearRampToValueAtTime(VOLUME, a.currentTime + 0.008);
-  osc.connect(gain).connect(a.destination);
-  osc.start();
+  const { out, oscs } = hum(a, a.currentTime);
   return () => {
     vibrate(0);
     const t = a.currentTime;
-    gain.gain.cancelScheduledValues(t);
-    gain.gain.setValueAtTime(gain.gain.value, t);
-    gain.gain.linearRampToValueAtTime(0, t + 0.01);
-    osc.stop(t + 0.02);
+    out.gain.cancelScheduledValues(t);
+    out.gain.setValueAtTime(out.gain.value, t);
+    out.gain.linearRampToValueAtTime(0, t + RELEASE);
+    oscs.forEach((o) => o.stop(t + RELEASE + 0.02));
   };
 }
 
@@ -67,18 +101,7 @@ export function playBuzz(pattern: number[], onTick?: (ms: number) => void, onEnd
     let t = a.currentTime + 0.02;
     pattern.forEach((ms, i) => {
       if (i % 2 === 0) {
-        const osc = a.createOscillator();
-        const gain = a.createGain();
-        osc.type = 'square';
-        osc.frequency.value = TONE_HZ;
-        gain.gain.setValueAtTime(0, t);
-        gain.gain.linearRampToValueAtTime(VOLUME, t + 0.008);
-        gain.gain.setValueAtTime(VOLUME, t + ms / 1000 - 0.01);
-        gain.gain.linearRampToValueAtTime(0, t + ms / 1000);
-        osc.connect(gain).connect(a.destination);
-        osc.start(t);
-        osc.stop(t + ms / 1000 + 0.02);
-        nodes.push(osc);
+        nodes.push(...hum(a, t, t + ms / 1000).oscs);
       }
       t += ms / 1000;
     });
