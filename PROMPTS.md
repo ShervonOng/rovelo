@@ -569,3 +569,9 @@ How would you interact with the stack of notification?
 ## 57 · Ship it — 11 Dec 2026, 16:50
 
 Ok lets just push it first and see if it works
+
+---
+
+## 58 · See everyone in No group — 14 Dec 2026, 14:47
+
+There is an instance when I add  more than one amigo with no group, it doesnt allow me to see who's in the no group list. Only one individual.

@@ -45,6 +45,7 @@ export function AmigosScreen() {
   const [groupId, setGroupId] = useState<string | null>(null);
   const [groupOpen, setGroupOpen] = useState(false);
   const openGroup = (id: string | null) => (setGroupId(id), setGroupOpen(true));
+  const [peopleOpen, setPeopleOpen] = useState(false);
   const [dismissed, setDismissed] = useState<string[]>([]);
   const notes = useAmigoNotes(nabi, dismissed);
 
@@ -100,7 +101,7 @@ export function AmigosScreen() {
                 group={{ id: 'none', name: 'No group', adminIds: [] }}
                 members={ungrouped}
                 units={units}
-                onClick={() => (setAmigoId(ungrouped[0].id), setAmigoOpen(true))}
+                onClick={() => setPeopleOpen(true)}
               />
             ) : null}
             <Tile
@@ -125,6 +126,14 @@ export function AmigosScreen() {
       {nabi ? (
         <>
           <InviteSheet device={nabi} open={inviteOpen} onClose={() => setInviteOpen(false)} />
+          <PeopleSheet
+            title="No group"
+            subtitle={`${plural(ungrouped.length, 'Amigo')} · standard buzz · tap someone to move them into a group`}
+            people={ungrouped}
+            open={peopleOpen}
+            onClose={() => setPeopleOpen(false)}
+            onPick={(id) => (setPeopleOpen(false), setAmigoId(id), setAmigoOpen(true))}
+          />
           <AmigoDetailSheet amigoId={amigoId} device={nabi} open={amigoOpen} onClose={() => setAmigoOpen(false)} />
           <NabiPickerSheet current={nabi} open={pickerOpen} onClose={() => setPickerOpen(false)} />
           <InviteActionsSheet nabi={nabi} inviteId={inviteId} open={inviteActionsOpen} onClose={() => setInviteActionsOpen(false)} />
@@ -245,6 +254,43 @@ function GroupCard({ group, members, units, onClick }: { group: AmigoGroup; memb
         ) : null}
       </span>
     </Tile>
+  );
+}
+
+/** Everyone on a card (e.g. No group) — tap a person for directions, their group, or stop sharing. */
+function PeopleSheet({
+  title,
+  subtitle,
+  people,
+  open,
+  onClose,
+  onPick,
+}: {
+  title: string;
+  subtitle: string;
+  people: Amigo[];
+  open: boolean;
+  onClose: () => void;
+  onPick: (amigoId: string) => void;
+}) {
+  const units = useApp((s) => s.settings.units);
+  return (
+    <Sheet open={open} onClose={onClose} title={title} subtitle={subtitle}>
+      <RowGroup>
+        {[...people]
+          .sort((a, b) => a.distanceM - b.distanceM)
+          .map((a) => (
+            <Row
+              key={a.id}
+              avatar
+              icon={<AmigoAvatar amigo={a} size={36} />}
+              label={a.name}
+              detail={[a.place, formatDistance(a.distanceM, units)].filter(Boolean).join(' · ')}
+              onClick={() => onPick(a.id)}
+            />
+          ))}
+      </RowGroup>
+    </Sheet>
   );
 }
 

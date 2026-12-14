@@ -146,11 +146,12 @@ function InviteContent({ device, inviterName }: { device: Device; inviterName: s
   // Mockup only: tapping the QR code simulates a friend scanning it, so the
   // "already shared" flow can be previewed. A real build connects when the
   // friend's app opens the invite link.
+  const createDemoAmigo = useApp((s) => s.createDemoAmigo);
   const simulateScan = () => {
-    const next = amigos.find((a) => !(device.amigoIds ?? []).includes(a.id));
-    if (!next) return toast('Everyone in your contacts is already connected');
     const g = resolveGroup();
     if (g === false) return;
+    // a contact not yet connected, else a new demo friend so the scan always works
+    const next = amigos.find((a) => !(device.amigoIds ?? []).includes(a.id)) ?? createDemoAmigo();
     setAmigoGroup(next.id, g);
     addAmigo(device.id, next.id);
     toast(`${next.name} scanned your code — you’re now Amigos`);

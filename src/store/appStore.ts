@@ -52,6 +52,8 @@ interface AppState {
   setAmigoGroup: (amigoId: string, groupId?: string) => void;
   cancelInvite: (deviceId: string, inviteId: string) => void;
   acceptRequest: (requestId: string) => void;
+  /** Demo: a new friend appears (e.g. someone scanned your QR code). Returns the new Amigo. */
+  createDemoAmigo: () => Amigo;
   declineRequest: (requestId: string) => void;
   addAmigoToDevice: (deviceId: string, amigoId: string) => void;
   removeAmigoFromDevice: (deviceId: string, amigoId: string) => void;
@@ -262,6 +264,22 @@ export const useApp = create<AppState>()(
             devices: s.devices.map((d) => (d.id === nabi?.id ? { ...d, amigoIds: [...(d.amigoIds ?? []), amigo.id] } : d)),
           };
         }),
+      createDemoAmigo: () => {
+        const taken = new Set(get().amigos.map((a) => a.name));
+        const name = DEMO_NAMES.find((n) => !taken.has(n)) ?? `Friend ${get().amigos.length + 1}`;
+        const tints = ['#EB7B55', '#ADF0C7', '#F6E1D3', '#E7E7E7'];
+        const amigo: Amigo = {
+          id: `a-${Date.now().toString(36)}`,
+          name,
+          relation: 'Amigo',
+          distanceM: 200 + Math.round(Math.random() * 4000),
+          place: randomPlace().split(',')[0],
+          sharing: true,
+          tint: tints[get().amigos.length % tints.length],
+        };
+        set((s) => ({ amigos: [...s.amigos, amigo] }));
+        return amigo;
+      },
       declineRequest: (requestId) => set((s) => ({ requests: s.requests.filter((x) => x.id !== requestId) })),
       cancelInvite: (deviceId, inviteId) =>
         set((s) => ({
@@ -367,6 +385,8 @@ export const useApp = create<AppState>()(
 );
 
 export const useDevice = (id: string) => useApp((s) => s.devices.find((d) => d.id === id));
+
+const DEMO_NAMES = ['Priya', 'Wei Jie', 'Hana', 'Omar', 'Chloe', 'Daniel', 'Aisha', 'Ken', 'Sofia', 'Ravi'];
 
 /**
  * The Nabi used for Find my Amigo: the designated one, or the first Nabi you
