@@ -605,3 +605,9 @@ I know that the that beeping sound is only temporary, as it should be a vibratio
 ## 63 · Buzz went silent — 14 Dec 2026, 15:30
 
 i now don't hear anything at all, is there a glitch?
+
+---
+
+## 64 · No rumble — 14 Dec 2026, 15:35
+
+this pitch is good, but remove the rumble. It sounds like someone calling.

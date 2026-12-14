@@ -4,7 +4,7 @@ import { useApp } from '@/store/appStore';
  * Buzz engine. Nabi's buzzer is monotone, so a buzz is only rhythm:
  * `pattern` = alternating on / off durations in ms, starting with "on".
  *
- * In the mockup the buzzer is simulated with a soft low hum (Web Audio), and
+ * In the mockup the buzzer is simulated with a soft, steady hum (Web Audio), and
  * the phone vibrates in the same rhythm. A native build sends the pattern to
  * Nabi over Bluetooth and uses the platform's haptics.
  */
@@ -20,12 +20,11 @@ const OVERTONES: [number, number][] = [
   [2, 0.45], // octave — carries on tiny speakers
   [3, 0.2], // a little brightness, still far from a beep
 ];
-const RUMBLE_HZ = 24; // gentle wobble, like a vibration motor
 const VOLUME = 0.11;
 const ATTACK = 0.025;
 const RELEASE = 0.05;
 
-/** One hum: sine tone with soft overtones, and an amplitude wobble for the rumble. */
+/** One hum: a steady sine tone with soft overtones and gentle fade in / out. */
 function hum(a: AudioContext, t0: number, t1?: number) {
   const out = a.createGain();
   out.gain.setValueAtTime(0, t0);
@@ -35,29 +34,25 @@ function hum(a: AudioContext, t0: number, t1?: number) {
     out.gain.setValueAtTime(VOLUME, end);
     out.gain.linearRampToValueAtTime(0, t1);
   }
-  const wobble = a.createGain();
-  wobble.gain.value = 0.75;
-  const lfo = a.createOscillator();
-  const lfoDepth = a.createGain();
-  lfo.frequency.value = RUMBLE_HZ;
-  lfoDepth.gain.value = 0.25;
-  lfo.connect(lfoDepth).connect(wobble.gain);
+  // steady tone, no wobble (an amplitude rumble read like a ringing phone)
+  const mix = a.createGain();
+  mix.gain.value = 0.75;
 
   const base = a.createOscillator();
   base.type = 'sine';
   base.frequency.value = TONE_HZ;
-  base.connect(wobble);
+  base.connect(mix);
   const overtones = OVERTONES.map(([mult, level]) => {
     const o = a.createOscillator();
     o.type = 'sine';
     o.frequency.value = TONE_HZ * mult;
     const g = a.createGain();
     g.gain.value = level;
-    o.connect(g).connect(wobble);
+    o.connect(g).connect(mix);
     return o;
   });
-  wobble.connect(out).connect(a.destination);
-  const oscs = [base, ...overtones, lfo];
+  mix.connect(out).connect(a.destination);
+  const oscs = [base, ...overtones];
   oscs.forEach((o) => o.start(t0));
   if (t1 !== undefined) oscs.forEach((o) => o.stop(t1 + 0.02));
   return { out, oscs };
