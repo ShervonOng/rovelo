@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
+import { ScrollIndicator } from './ScrollIndicator';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion as m, useDragControls } from 'motion/react';
 import { color, radius, space } from '@/design/tokens';
@@ -32,6 +33,7 @@ interface SheetProps {
  */
 export function Sheet({ open, onClose, title, subtitle, onBack, size = 'auto', children }: SheetProps) {
   const tall = size === 'tall';
+  const scroller = useRef<HTMLDivElement>(null);
   const host = useContext(OverlayContext);
   const vp = useAppViewport();
   // Drag-to-dismiss starts only from the handle, so content (record pads, sliders) gets its own pointer events.
@@ -98,10 +100,13 @@ export function Sheet({ open, onClose, title, subtitle, onBack, size = 'auto', c
                 <X size={24} strokeWidth={1.75} />
               </button>
             )}
+            {/* below the 28px handle, clear of the home indicator */}
+            <ScrollIndicator target={scroller} offsetTop={28} top={space.xs} bottom={Math.max(vp.insets.bottom, space.sm)} />
             <div onPointerDown={(e) => dragControls.start(e)} style={{ display: 'grid', placeItems: 'center', height: 28, cursor: 'grab', touchAction: 'none' }}>
               <span style={{ width: 40, height: 5, borderRadius: 3, background: color.hairlineStrong }} />
             </div>
             <div
+              ref={scroller}
               className="rv-scroll"
               style={{
                 overflowY: 'auto',

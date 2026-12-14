@@ -575,3 +575,9 @@ Ok lets just push it first and see if it works
 ## 58 · See everyone in No group — 14 Dec 2026, 14:47
 
 There is an instance when I add  more than one amigo with no group, it doesnt allow me to see who's in the no group list. Only one individual.
+
+---
+
+## 59 · Scroll indicator — 14 Dec 2026, 14:53
+
+For relevant pages, create a appearing and dissapearing scroll bar on the right so users know where they are in the page

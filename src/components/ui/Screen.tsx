@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { ScrollIndicator } from './ScrollIndicator';
 import { space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { Backdrop } from './Backdrop';
@@ -22,6 +23,7 @@ interface ScreenProps {
  */
 export function Screen({ children, footer, scroll = true, warmth = 0, withTabBar, center }: ScreenProps) {
   const vp = useAppViewport();
+  const scroller = useRef<HTMLDivElement>(null);
   const bottomPad = withTabBar ? TAB_BAR_HEIGHT + vp.insets.bottom + space.xl : footer ? space.md : vp.insets.bottom + space.xl;
   const column = {
     width: '100%',
@@ -35,6 +37,7 @@ export function Screen({ children, footer, scroll = true, warmth = 0, withTabBar
     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
       <Backdrop warmth={warmth} />
       <div
+        ref={scroller}
         className={scroll ? 'rv-scroll' : undefined}
         style={{
           position: 'relative',
@@ -63,6 +66,15 @@ export function Screen({ children, footer, scroll = true, warmth = 0, withTabBar
           {children}
         </div>
       </div>
+      {scroll ? (
+        // clear of the status bar at the top and the tab bar / home indicator at the bottom
+        <ScrollIndicator
+          target={scroller}
+          top={vp.insets.top + space.xs}
+          bottom={withTabBar ? TAB_BAR_HEIGHT + vp.insets.bottom + space.sm : footer ? space.xs : vp.insets.bottom + space.xs}
+          right={Math.max(3, vp.insets.right + 3)}
+        />
+      ) : null}
       {footer ? (
         <div
           style={{
