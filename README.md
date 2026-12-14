@@ -2,7 +2,7 @@
 
 > Peace of mind, anywhere you go — tracking made simple and beautiful.
 
-Rovelo is a lifestyle-editorial tracking app for **Nabi** (a charm for keys and bags) and **Quicpin** (a paper-thin sticker tracker). This repo is the **interactive phone mockup**. It is a clickable prototype that runs inside an iOS or Android device frame and adapts live to each device's screen size and aspect ratio.
+Rovelo is a lifestyle-editorial tracking app for **Nabi** (a charm for keys and bags) and **Quicpin** (a Ultra-thin sticker tracker). This repo is the **interactive phone mockup**. It is a clickable prototype that runs inside an iOS or Android device frame and adapts live to each device's screen size and aspect ratio.
 
 ## Run it
 
