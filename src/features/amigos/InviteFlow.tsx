@@ -8,6 +8,7 @@ import { QrCode } from '@/components/ui/QrCode';
 import { Radio, Row, RowGroup, Segmented, TextField } from '@/components/ui/Form';
 import { toast } from '@/components/ui/Toast';
 import { AppLogo } from '@/components/brand/AppLogo';
+import { ScrollIndicator } from '@/components/ui/ScrollIndicator';
 import { color, radius, space } from '@/design/tokens';
 import { useAppViewport } from '@/design/viewport';
 import { useApp } from '@/store/appStore';
@@ -50,6 +51,7 @@ export function InviteSheet({ device, open, onClose, onScan }: { device: Device;
   const [nameError, setNameError] = useState<string>();
   /** The group decided at step 2 (created then, if new). */
   const [chosen, setChosen] = useState<string | undefined>();
+  const panel = useRef<HTMLDivElement>(null);
 
   // fresh start every time the sheet opens
   useEffect(() => {
@@ -116,8 +118,24 @@ export function InviteSheet({ device, open, onClose, onScan }: { device: Device;
             ]}
           />
 
-          {/* one fixed-height area: switching tabs never resizes the sheet or moves Continue */}
-          <div style={{ height: GROUP_PANEL_H, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.md }}>
+          {/* one fixed-height area: switching tabs never resizes the sheet or moves Continue.
+              It scrolls with the app's own fading indicator (no native scrollbar) and fades at the bottom. */}
+          <div style={{ position: 'relative', height: GROUP_PANEL_H }}>
+          <ScrollIndicator target={panel} top={4} bottom={4} right={-10} />
+          <div
+            ref={panel}
+            className="rv-scroll"
+            style={{
+              height: '100%',
+              overflowY: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: space.md,
+              maskImage: 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)',
+              WebkitMaskImage: 'linear-gradient(to bottom, #000 calc(100% - 28px), transparent)',
+              paddingBottom: 24,
+            }}
+          >
             {mode === 'existing' ? (
               <RowGroup>
                 {groups.map((g) => {
@@ -164,6 +182,7 @@ export function InviteSheet({ device, open, onClose, onScan }: { device: Device;
                 </Field>
               </>
             ) : null}
+          </div>
           </div>
 
           <Button onClick={confirmGroup}>Continue</Button>

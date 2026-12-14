@@ -644,3 +644,9 @@ Then the next page
 there's a random line here. It's also very disorientating when choosing between the existing group etc list, the page keeps changing.
 
 the naming of the group also feels quite lost in the page. Is there a better way to layout this and fix certain universal page length for this page?
+
+---
+
+## 67 · Odd scrollbar with many groups — 14 Dec 2026, 16:05
+
+I tried breaking your layout by adding a ridiclous amount of groups. what happens is a very weird scroll bar appears when scrolling through the existing groups in the "Which group" page
