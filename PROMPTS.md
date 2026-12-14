@@ -581,3 +581,9 @@ There is an instance when I add  more than one amigo with no group, it doesnt al
 ## 59 · Scroll indicator — 14 Dec 2026, 14:53
 
 For relevant pages, create a appearing and dissapearing scroll bar on the right so users know where they are in the page
+
+---
+
+## 60 · New Quicpin render — 14 Dec 2026, 15:05
+
+Replace all relavant Quicpin product photo with the one i just uploaded. Show only one folded folded version of it.

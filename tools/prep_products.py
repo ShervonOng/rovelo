@@ -1,4 +1,8 @@
-"""Crop product renders to tight, transparent web images for the app."""
+"""Crop product renders to tight, transparent web images for the app.
+
+Note: the Quicpin image now comes from tools/prep_quicpin_folded.py (the folded tracker from
+Quicpin_Dev_2_Render); the Quicpin steps below are kept for the earlier render.
+"""
 import sys
 import numpy as np
 from PIL import Image
