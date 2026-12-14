@@ -636,3 +636,11 @@ Then the next page
 * scan or email 
 
 (remove copy link for the QR img, should be a save image and share button, that links to what's app or telegram)
+
+---
+
+## 66 · Steadier group step — 14 Dec 2026, 15:59
+
+there's a random line here. It's also very disorientating when choosing between the existing group etc list, the page keeps changing.
+
+the naming of the group also feels quite lost in the page. Is there a better way to layout this and fix certain universal page length for this page?

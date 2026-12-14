@@ -194,7 +194,10 @@ export function BuzzRecorder({ value, onChange }: { value?: number[]; onChange: 
 
       {/* Timeline */}
       <div aria-hidden style={{ position: 'relative', height: 18 }}>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 8, height: 2, borderRadius: 1, background: color.hairline }} />
+        {/* track only while recording or once there's a buzz — an empty bare line just looked like a stray divider */}
+        {recording || live.length ? (
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 8, height: 2, borderRadius: 1, background: color.hairline }} />
+        ) : null}
         {live.map((g, i) => (
           <div
             key={i}

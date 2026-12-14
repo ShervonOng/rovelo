@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ChevronRight, Download, Mail, QrCode as QrIcon, ScanLine } from 'lucide-react';
+import { ChevronRight, Download, Mail, QrCode as QrIcon, ScanLine, Users } from 'lucide-react';
 import qrcode from 'qrcode-generator';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { Button } from '@/components/ui/Button';
 import { QrCode } from '@/components/ui/QrCode';
-import { Radio, Row, RowGroup, TextField } from '@/components/ui/Form';
-import { Dropdown } from '@/components/ui/Dropdown';
+import { Radio, Row, RowGroup, Segmented, TextField } from '@/components/ui/Form';
 import { toast } from '@/components/ui/Toast';
 import { AppLogo } from '@/components/brand/AppLogo';
 import { color, radius, space } from '@/design/tokens';
@@ -27,6 +26,9 @@ import { isEmail } from './AmigoSheet';
 type Step = 'how' | 'group' | 'qr' | 'email';
 type Method = 'qr' | 'email';
 type GroupMode = 'existing' | 'new' | 'none';
+
+/** Height of the group step's content area: fits name + full buzz recorder (with its controls). */
+const GROUP_PANEL_H = 336;
 
 export function InviteSheet({ device, open, onClose, onScan }: { device: Device; open: boolean; onClose: () => void; onScan: () => void }) {
   const user = useApp((s) => s.user);
@@ -102,52 +104,67 @@ export function InviteSheet({ device, open, onClose, onScan }: { device: Device;
       ) : null}
 
       {step === 'group' ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: space.lg }}>
-          <RowGroup>
-            {(
-              [
-                ['existing', 'Existing group', groups.length ? plural(groups.length, 'group') : 'No groups yet'],
-                ['new', 'New group', 'Name it and give it a buzz'],
-                ['none', 'No group', 'Add them as an individual Amigo'],
-              ] as [GroupMode, string, string][]
-            ).map(([m, label, detail]) => (
-              <Row
-                key={m}
-                label={label}
-                detail={detail}
-                control={<Radio selected={mode === m} />}
-                onClick={m === 'existing' && !groups.length ? undefined : () => (setMode(m), setNameError(undefined))}
-              />
-            ))}
-          </RowGroup>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: space.md }}>
+          <Segmented<GroupMode>
+            label="Add them to"
+            value={mode}
+            onChange={(m) => (setMode(m), setNameError(undefined))}
+            options={[
+              { value: 'existing', label: 'Existing', disabled: !groups.length },
+              { value: 'new', label: 'New group' },
+              { value: 'none', label: 'No group' },
+            ]}
+          />
 
-          {mode === 'existing' ? (
-            <Dropdown
-              label="Group"
-              value={groupId}
-              onChange={setGroupId}
-              options={groups.map((g) => ({ value: g.id, label: g.name, detail: plural(amigos.filter((a) => a.groupId === g.id).length, 'Amigo') }))}
-            />
-          ) : null}
-          {mode === 'new' ? (
-            <TextField
-              label="Group name"
-              hideLabel
-              value={newName}
-              onChange={(v) => (setNewName(v), setNameError(undefined))}
-              placeholder="Name your group, e.g. Weekend hikers"
-              error={nameError}
-            />
-          ) : null}
-          {/* a buzz of their own — for new groups and individuals; existing groups already have one */}
-          {mode !== 'existing' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: space.xs }}>
-              <Text variant="caption" color={color.textSecondary} style={{ paddingLeft: space.xxs }}>
-                {mode === 'new' ? 'Group buzz' : 'Their buzz'} <span style={{ color: color.textMuted }}>· optional</span>
-              </Text>
-              <BuzzRecorder value={buzz} onChange={setBuzz} />
-            </div>
-          ) : null}
+          {/* one fixed-height area: switching tabs never resizes the sheet or moves Continue */}
+          <div style={{ height: GROUP_PANEL_H, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: space.md }}>
+            {mode === 'existing' ? (
+              <RowGroup>
+                {groups.map((g) => {
+                  const n = amigos.filter((a) => a.groupId === g.id).length;
+                  return (
+                    <Row
+                      key={g.id}
+                      icon={<Users size={18} />}
+                      label={g.name}
+                      detail={`${plural(n, 'Amigo')} · has its own buzz`}
+                      control={<Radio selected={groupId === g.id} />}
+                      onClick={() => setGroupId(g.id)}
+                    />
+                  );
+                })}
+              </RowGroup>
+            ) : null}
+
+            {mode === 'new' ? (
+              <>
+                <Field step="1" title="Name your group">
+                  <TextField
+                    label="Group name"
+                    hideLabel
+                    value={newName}
+                    onChange={(v) => (setNewName(v), setNameError(undefined))}
+                    placeholder="e.g. Weekend hikers"
+                    error={nameError}
+                  />
+                </Field>
+                <Field step="2" title="Give it a buzz" optional>
+                  <BuzzRecorder value={buzz} onChange={setBuzz} />
+                </Field>
+              </>
+            ) : null}
+
+            {mode === 'none' ? (
+              <>
+                <Text variant="caption" color={color.textSecondary} style={{ paddingLeft: space.xxs }}>
+                  They’ll be an individual Amigo. A buzz of their own lets you tell it’s them.
+                </Text>
+                <Field title="Their buzz" optional>
+                  <BuzzRecorder value={buzz} onChange={setBuzz} />
+                </Field>
+              </>
+            ) : null}
+          </div>
 
           <Button onClick={confirmGroup}>Continue</Button>
         </div>
@@ -166,6 +183,26 @@ export function InviteSheet({ device, open, onClose, onScan }: { device: Device;
         />
       ) : null}
     </Sheet>
+  );
+}
+
+/** A labelled part of the group step, optionally numbered — keeps "name it" from getting lost. */
+function Field({ step, title, optional, children }: { step?: string; title: string; optional?: boolean; children: ReactNode }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: space.xs }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: space.xs, paddingLeft: space.xxs }}>
+        {step ? (
+          <span style={{ width: 22, height: 22, borderRadius: 11, display: 'grid', placeItems: 'center', background: color.accent, color: color.onAccent, fontSize: 12, fontWeight: 700 }}>{step}</span>
+        ) : null}
+        <Text variant="label">{title}</Text>
+        {optional ? (
+          <Text variant="caption" as="span" color={color.textMuted}>
+            · optional
+          </Text>
+        ) : null}
+      </div>
+      {children}
+    </div>
   );
 }
 
