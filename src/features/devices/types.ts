@@ -39,6 +39,8 @@ export interface AmigoInvite {
   sentAt: number;
   /** Group the friend joins when they accept. */
   groupId?: string;
+  /** Their own buzz, for someone added without a group. */
+  buzz?: number[];
 }
 
 export type Proximity = 'here' | 'near' | 'nearby' | 'far';

@@ -15,7 +15,8 @@ import { useAmigoNabi, useApp } from '@/store/appStore';
 import { formatDistance, plural } from '@/lib/format';
 import { ProductArt } from '@/features/devices/components/ProductArt';
 import type { Device } from '@/features/devices/types';
-import { AmigoAvatar, AmigoDetailSheet, InviteSheet, sentAgo } from './AmigoSheet';
+import { AmigoAvatar, AmigoDetailSheet, sentAgo } from './AmigoSheet';
+import { InviteSheet } from './InviteFlow';
 import { GroupSheet } from './GroupSheet';
 import { BuzzGlyph } from './Buzz';
 import { AmigoNotes, useAmigoNotes } from './notes/AmigoNotes';
@@ -125,7 +126,7 @@ export function AmigosScreen() {
 
       {nabi ? (
         <>
-          <InviteSheet device={nabi} open={inviteOpen} onClose={() => setInviteOpen(false)} />
+          <InviteSheet device={nabi} open={inviteOpen} onClose={() => setInviteOpen(false)} onScan={() => push({ name: 'scan' })} />
           <PeopleSheet
             title="No group"
             subtitle={`${plural(ungrouped.length, 'Amigo')} · standard buzz · tap someone to move them into a group`}

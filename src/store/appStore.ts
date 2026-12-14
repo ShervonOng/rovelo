@@ -41,7 +41,8 @@ interface AppState {
   addDevice: (input: { product: ProductKind; code: string; batteryPct: number; distanceM: number }) => Device;
   updateDevice: (id: string, patch: Partial<Device>) => void;
   setGestures: (id: string, g: GestureMap) => void;
-  sendInvite: (deviceId: string, email: string, groupId?: string) => void;
+  sendInvite: (deviceId: string, email: string, groupId?: string, buzz?: number[]) => void;
+  setAmigoBuzz: (amigoId: string, buzz?: number[]) => void;
   /** Creates a group (or returns the existing one with that name) and returns its id. */
   createGroup: (name: string, buzz?: number[]) => string;
   renameGroup: (groupId: string, name: string) => void;
@@ -235,11 +236,12 @@ export const useApp = create<AppState>()(
         })),
       setAmigoGroup: (amigoId, groupId) =>
         set((s) => ({ amigos: s.amigos.map((a) => (a.id === amigoId ? { ...a, groupId } : a)) })),
-      sendInvite: (deviceId, email, groupId) =>
+      setAmigoBuzz: (amigoId, buzz) => set((s) => ({ amigos: s.amigos.map((a) => (a.id === amigoId ? { ...a, buzz } : a)) })),
+      sendInvite: (deviceId, email, groupId, buzz) =>
         set((s) => ({
           devices: s.devices.map((d) =>
             d.id === deviceId
-              ? { ...d, invites: [...(d.invites ?? []), { id: `inv-${Date.now().toString(36)}`, email, sentAt: Date.now(), groupId }] }
+              ? { ...d, invites: [...(d.invites ?? []), { id: `inv-${Date.now().toString(36)}`, email, sentAt: Date.now(), groupId, buzz: groupId ? undefined : buzz }] }
               : d,
           ),
         })),

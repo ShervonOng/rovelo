@@ -1,4 +1,4 @@
-import { siFacebook, siInstagram, siNetflix, siSpotify, siTiktok, siYoutube } from 'simple-icons';
+import { siFacebook, siInstagram, siNetflix, siSpotify, siTelegram, siTiktok, siWhatsapp, siYoutube } from 'simple-icons';
 
 /**
  * Third-party app marks, single-colour (paths from Simple Icons, CC0).
@@ -15,6 +15,8 @@ const PATHS = {
   tiktok: siTiktok.path,
   facebook: siFacebook.path,
   powerpoint: POWERPOINT,
+  whatsapp: siWhatsapp.path,
+  telegram: siTelegram.path,
 } as const;
 
 export type AppLogoKey = keyof typeof PATHS;

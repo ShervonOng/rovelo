@@ -10,6 +10,8 @@ export interface Amigo {
   tint: string;
   /** Friend group this Amigo belongs to (optional). */
   groupId?: string;
+  /** Their own buzz when they're not in a group (a group's buzz wins otherwise). */
+  buzz?: number[];
 }
 
 /** Someone asking to share with you on Find my Amigo — waiting for your answer. */

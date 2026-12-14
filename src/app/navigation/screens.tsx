@@ -9,6 +9,7 @@ import { SearchingScreen } from '@/features/devices/SearchingScreen';
 import { PairedScreen } from '@/features/devices/PairedScreen';
 import { TrackingScreen } from '@/features/devices/TrackingScreen';
 import { UpdatesScreen } from '@/features/devices/UpdatesScreen';
+import { ScanScreen } from '@/features/amigos/ScanScreen';
 import { TabsShell } from '../TabsShell';
 
 type ScreenMap = { [N in RouteName]: ComponentType<{ route: RouteOf<N> }> };
@@ -25,6 +26,7 @@ export const SCREENS: ScreenMap = {
   paired: PairedScreen,
   tracking: TrackingScreen,
   updates: UpdatesScreen,
+  scan: ScanScreen,
 };
 
 export function renderRoute(route: Route) {

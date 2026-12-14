@@ -611,3 +611,28 @@ i now don't hear anything at all, is there a glitch?
 ## 64 · No rumble — 14 Dec 2026, 15:35
 
 this pitch is good, but remove the rumble. It sounds like someone calling.
+
+---
+
+## 65 · Simpler "Add an Amigo" flow — 14 Dec 2026, 15:51
+
+The current "add amigo" flow feels information overloaded.
+
+From overview and intention stand point, users should be able to:
+
+1. Choose whether they want to scan someones QR using their own camera (opens a screen with camera function with a scan overlay) or
+2. Invite someone via a QR code 
+3. or invite via email. 
+
+
+Then in the next page for "opt 2 and 3" 
+
+* they choose if they want to add to an existing group, new group, or no group.
+* Both new groups and no groups should be able to have their own unique buzz (if extisting, the buzz option dissappears)
+
+
+Then the next page
+
+* scan or email 
+
+(remove copy link for the QR img, should be a save image and share button, that links to what's app or telegram)
