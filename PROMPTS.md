@@ -599,3 +599,9 @@ For the Amigos page, for a stacked notification, is there a way to make the expa
 ## 62 · Softer demo buzz — 14 Dec 2026, 15:28
 
 I know that the that beeping sound is only temporary, as it should be a vibration feeback. Can you make the beeping for the demo less annoying and high pitched for now?
+
+---
+
+## 63 · Buzz went silent — 14 Dec 2026, 15:30
+
+i now don't hear anything at all, is there a glitch?

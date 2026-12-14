@@ -13,13 +13,19 @@ export const BUZZ_MAX_MS = 3000;
 export const BUZZ_MAX_TAPS = 8;
 // Demo stand-in for vibration: a soft, low hum with a slight motor-like rumble.
 // (Was a 1800 Hz square wave — accurate to a piezo buzzer, but harsh to listen to.)
-const TONE_HZ = 196; // G3 — low and warm, still audible on laptop/phone speakers
+// 330 Hz (E4) + soft overtones: low enough to be gentle, high enough for small phone/laptop
+// speakers, which drop most sound below ~300 Hz (a 196 Hz hum came out near-silent on them).
+const TONE_HZ = 330;
+const OVERTONES: [number, number][] = [
+  [2, 0.45], // octave — carries on tiny speakers
+  [3, 0.2], // a little brightness, still far from a beep
+];
 const RUMBLE_HZ = 24; // gentle wobble, like a vibration motor
-const VOLUME = 0.12; // sine is much quieter than square at the same gain
+const VOLUME = 0.11;
 const ATTACK = 0.025;
 const RELEASE = 0.05;
 
-/** One hum: sine tone, a touch of the octave for body, amplitude wobble for the rumble. */
+/** One hum: sine tone with soft overtones, and an amplitude wobble for the rumble. */
 function hum(a: AudioContext, t0: number, t1?: number) {
   const out = a.createGain();
   out.gain.setValueAtTime(0, t0);
@@ -40,16 +46,18 @@ function hum(a: AudioContext, t0: number, t1?: number) {
   const base = a.createOscillator();
   base.type = 'sine';
   base.frequency.value = TONE_HZ;
-  const octave = a.createOscillator();
-  octave.type = 'sine';
-  octave.frequency.value = TONE_HZ * 2;
-  const octaveGain = a.createGain();
-  octaveGain.gain.value = 0.18;
-
   base.connect(wobble);
-  octave.connect(octaveGain).connect(wobble);
+  const overtones = OVERTONES.map(([mult, level]) => {
+    const o = a.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = TONE_HZ * mult;
+    const g = a.createGain();
+    g.gain.value = level;
+    o.connect(g).connect(wobble);
+    return o;
+  });
   wobble.connect(out).connect(a.destination);
-  const oscs = [base, octave, lfo];
+  const oscs = [base, ...overtones, lfo];
   oscs.forEach((o) => o.start(t0));
   if (t1 !== undefined) oscs.forEach((o) => o.stop(t1 + 0.02));
   return { out, oscs };
