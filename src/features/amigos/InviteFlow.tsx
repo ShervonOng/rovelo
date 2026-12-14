@@ -213,15 +213,25 @@ function QrStep({ device, inviter, group, onSimulate }: { device: Device; invite
     busy.current = true;
     try {
       const blob = await qrPng(link, `Scan to be Amigos with ${inviter}`);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'rovelo-amigo-code.png';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      const filename = 'rovelo-amigo-code.png';
+      // Inside Claude's artifact viewer, files go through its downloads capability (the viewer
+      // confirms); in a normal browser build, a plain download link does the job.
+      const host = (window as unknown as { claude?: { use?: (n: string) => Promise<HostDownloads | null> } }).claude;
+      const downloads = host?.use ? await host.use('downloads') : null;
+      if (downloads) {
+        await downloads.save({ filename, data: blob });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      }
       toast('Code saved as an image');
-    } catch {
-      toast('Couldn’t save the image here');
+    } catch (e) {
+      const code = (e as { code?: string } | undefined)?.code;
+      if (code !== 'declined') toast('Couldn’t save the image here');
     } finally {
       busy.current = false;
     }
@@ -299,6 +309,11 @@ function EmailStep({ device, onSend }: { device: Device; onSend: (email: string)
       <Button onClick={send}>Send request</Button>
     </div>
   );
+}
+
+/** Claude artifact viewer's downloads capability (only what we use). */
+interface HostDownloads {
+  save(req: { filename: string; data: Blob }): Promise<{ status: string }>;
 }
 
 /** The QR as a shareable PNG: white card, code, one line underneath. */
