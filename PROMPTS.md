@@ -587,3 +587,9 @@ For relevant pages, create a appearing and dissapearing scroll bar on the right 
 ## 60 · New Quicpin render — 14 Dec 2026, 15:05
 
 Replace all relavant Quicpin product photo with the one i just uploaded. Show only one folded folded version of it.
+
+---
+
+## 61 · Make the stack's expand obvious — 14 Dec 2026, 15:24
+
+For the Amigos page, for a stacked notification, is there a way to make the expandable "3" circle more obvious that users can click to expand?

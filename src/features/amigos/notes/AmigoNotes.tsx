@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion as m } from 'motion/react';
-import { Send, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Send, X } from 'lucide-react';
 import { Text } from '@/components/ui/Text';
 import { toast } from '@/components/ui/Toast';
 import { color, radius, space, touch } from '@/design/tokens';
@@ -17,7 +17,7 @@ import type { AmigoInvite } from '@/features/devices/types';
  *   1. someone asked to share with you — must be answered (no ✕)
  *   2. an Amigo is nearby — goes away when they leave
  *   3. your own invite is still pending — a reminder
- * One shows at a time; more peek out underneath. Tap the count to expand,
+ * One shows at a time; more peek out underneath. Tap "+N more" (or the peeking cards) to expand,
  * swipe the top card sideways to send it to the back.
  */
 export type AmigoNote =
@@ -76,7 +76,11 @@ export function AmigoNotes({
             {clearable.length ? (
               <TextButton onClick={() => (onDismiss(clearable), setExpanded(false))}>Clear all</TextButton>
             ) : null}
-            <TextButton onClick={() => setExpanded(false)}>Show less</TextButton>
+            <TextButton onClick={() => setExpanded(false)}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                Show less <ChevronUp size={14} strokeWidth={2.25} />
+              </span>
+            </TextButton>
           </span>
         </div>
         <AnimatePresence initial={false}>
@@ -93,10 +97,43 @@ export function AmigoNotes({
   const top = order[0];
   const more = notes.length - 1;
   return (
-    <div style={{ position: 'relative', paddingBottom: more ? 14 : 0 }}>
-      {/* the cards waiting underneath */}
-      {more >= 2 ? <Peek inset={16} bottom={0} alpha={0.05} /> : null}
-      {more >= 1 ? <Peek inset={8} bottom={more >= 2 ? 7 : 0} alpha={0.08} /> : null}
+    <div style={{ position: 'relative', paddingBottom: more ? 30 : 0 }}>
+      {/* the cards waiting underneath — tapping them expands too */}
+      {more >= 2 ? <Peek inset={16} bottom={16} alpha={0.05} onClick={() => setExpanded(true)} /> : null}
+      {more >= 1 ? <Peek inset={8} bottom={more >= 2 ? 23 : 16} alpha={0.08} onClick={() => setExpanded(true)} /> : null}
+      {more ? (
+        // a labelled pill reads as a button; a bare number reads as a badge
+        <m.button
+          type="button"
+          onClick={() => (haptic('light'), setExpanded(true))}
+          aria-label={`Show all ${notes.length} notifications`}
+          initial={{ y: -4, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          whileTap={{ scale: 0.95 }}
+          style={{
+            position: 'absolute',
+            left: '50%',
+            bottom: 0,
+            x: '-50%',
+            zIndex: 3,
+            height: 32,
+            padding: '0 12px 0 14px',
+            borderRadius: 16,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 4,
+            whiteSpace: 'nowrap',
+            background: '#FFF4EC',
+            color: '#3A0E0D',
+            fontWeight: 700,
+            fontSize: 13,
+            boxShadow: '0 0 0 3px #3A0E0D, 0 6px 16px rgba(0,0,0,0.3)',
+          }}
+        >
+          +{more} more
+          <ChevronDown size={16} strokeWidth={2.25} />
+        </m.button>
+      ) : null}
       <AnimatePresence initial={false} mode="popLayout">
         <m.div
           key={top.id}
@@ -116,42 +153,18 @@ export function AmigoNotes({
           style={{ position: 'relative', zIndex: 2, touchAction: 'pan-y' }}
         >
           {card(top)}
-          {more ? (
-            <button
-              type="button"
-              aria-label={`Show all ${notes.length} notifications`}
-              onClick={() => setExpanded(true)}
-              style={{
-                position: 'absolute',
-                top: -10,
-                right: -6,
-                minWidth: 28,
-                height: 28,
-                padding: '0 8px',
-                borderRadius: 14,
-                display: 'grid',
-                placeItems: 'center',
-                background: '#FFF4EC',
-                color: '#3A0E0D',
-                fontWeight: 700,
-                fontSize: 13,
-                boxShadow: '0 0 0 3px #3A0E0D',
-              }}
-            >
-              {notes.length}
-            </button>
-          ) : null}
         </m.div>
       </AnimatePresence>
     </div>
   );
 }
 
-function Peek({ inset, bottom, alpha }: { inset: number; bottom: number; alpha: number }) {
+function Peek({ inset, bottom, alpha, onClick }: { inset: number; bottom: number; alpha: number; onClick: () => void }) {
   return (
     <span
       aria-hidden
-      style={{ position: 'absolute', left: inset, right: inset, bottom, height: 40, borderRadius: radius.md, background: `rgba(255,255,255,${alpha})`, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.07)' }}
+      onClick={onClick}
+      style={{ position: 'absolute', left: inset, right: inset, bottom, height: 40, borderRadius: radius.md, background: `rgba(255,255,255,${alpha})`, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.07)', cursor: 'pointer' }}
     />
   );
 }
